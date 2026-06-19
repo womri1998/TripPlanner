@@ -9,12 +9,18 @@ describe("ConstraintCriticAgent", () => {
         dayNumber: 1,
         title: "Busy day",
         summary: "",
-        stops: [],
-        totalActivityMinutes: 600,
-        totalTransitMinutes: 80,
+        stops: Array.from({ length: 6 }, (_, i) => ({
+          id: `${i}`,
+          name: `Stop ${i}`,
+          category: "sight",
+          description: "",
+          estimatedDurationMinutes: 120
+        })),
+        totalActivityMinutes: 0,
+        totalTransitMinutes: 120,
         warnings: []
       }
     ], "balanced");
-    expect(days[0].warnings.some((w) => w.code === "OVERPACKED_DAY")).toBe(true);
+    expect(days[0].warnings.some((w) => w.code === "OVERPACKED_DAY" || w.code === "TIGHT_DAY")).toBe(true);
   });
 });

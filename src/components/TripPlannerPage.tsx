@@ -39,7 +39,7 @@ export function TripPlannerPage(): React.ReactElement {
       <h2>Itinerary Workspace</h2>
       {plan ? plan.days.map((day) => <article key={day.dayNumber} className="day-card">
         <h3>{day.title}</h3><p>{day.summary}</p>
-        <p><strong>Activity:</strong> {day.totalActivityMinutes} min | <strong>Transit:</strong> {day.totalTransitMinutes} min</p>
+        <p><strong>Activity:</strong> {day.totalActivityMinutes} min | <strong>Transit:</strong> {day.totalTransitMinutes} min | <strong>Committed:</strong> {day.totalActivityMinutes + day.totalTransitMinutes} min</p>
         {day.warnings.map((w) => <span key={w.code + w.message} className={`badge ${w.severity}`}>{w.severity}: {w.code}</span>)}
         {day.stops.map((stop) => <div className="stop-card" key={stop.id}><strong>{stop.name}</strong><p>{stop.description}</p><small>{stop.category} · {stop.estimatedDurationMinutes} min</small></div>)}
         <button onClick={() => lighter(day.dayNumber)}>Make this day lighter</button>
