@@ -1,4 +1,4 @@
-import { Alternative, ItineraryDay } from "../domain/schemas";
+import { Alternative, ItineraryDay } from "@tripplanner/core/schemas";
 
 export class AlternativeAgent {
   public propose(days: ItineraryDay[]): Alternative[] {
@@ -16,7 +16,7 @@ export class AlternativeAgent {
     return days.map((day) => {
       if (day.dayNumber !== dayNumber || day.stops.length < 2) return day;
       const stops = day.stops.slice(0, -1);
-      return { ...day, stops, summary: `${day.summary} (lighter version)` };
+      return { ...day, stops, routeSegments: [], summary: `${day.summary} (lighter version)` };
     });
   }
 }

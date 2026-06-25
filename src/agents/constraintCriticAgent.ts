@@ -1,18 +1,25 @@
-import { ItineraryDay, Warning } from "../domain/schemas";
-import { ItineraryConstraintEngine } from "../domain/constraintEngine";
+import { DayWeather, ItineraryDay, Warning } from "@tripplanner/core/schemas";
+import { ItineraryConstraintEngine } from "@tripplanner/core/constraintEngine";
 
 export class ConstraintCriticAgent {
   private engine = new ItineraryConstraintEngine();
 
-  public reviewDays(days: ItineraryDay[], pace: "relaxed" | "balanced" | "intense"): { days: ItineraryDay[]; globalWarnings: Warning[] } {
+  public reviewDays(
+    days: ItineraryDay[],
+    pace: "relaxed" | "balanced" | "intense",
+    weatherByDay?: Map<number, DayWeather>
+  ): { days: ItineraryDay[]; globalWarnings: Warning[] } {
     const globalWarnings: Warning[] = [];
     const reviewedDays = days.map((day) => {
-      const evalResult = this.engine.evaluateDay(day, pace);
+      const weather = weatherByDay?.get(day.dayNumber);
+      const evalResult = this.engine.evaluateDay(day, pace, weather);
       return {
         ...day,
         totalActivityMinutes: evalResult.totalActivityMinutes,
         totalTransitMinutes: evalResult.totalTransitMinutes,
-        warnings: [...day.warnings, ...evalResult.warnings]
+        warnings: [...day.warnings, ...evalResult.warnings],
+        weather: weather ?? day.weather,
+        weatherSuitability: evalResult.weatherSuitability ?? day.weatherSuitability ?? []
       };
     });
 

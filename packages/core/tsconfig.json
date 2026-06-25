@@ -1,0 +1,17 @@
+{
+  "comment": "Standalone type-check config for the core package (run: tsc -p packages/core --noEmit). The Next app and Vitest resolve the source directly via path aliases; this file lets the package be type-checked in isolation so the framework-agnostic boundary stays enforceable.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["es2022"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["src/**/*.ts"]
+}

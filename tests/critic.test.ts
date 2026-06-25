@@ -14,8 +14,15 @@ describe("ConstraintCriticAgent", () => {
           name: `Stop ${i}`,
           category: "sight",
           description: "",
-          estimatedDurationMinutes: 120
+          estimatedDurationMinutes: 120,
+          reviews: [],
+          photos: [],
+          sourceRefs: [],
+          warnings: []
         })),
+        routeSegments: [],
+        meals: [],
+        mealSlots: [],
         totalActivityMinutes: 0,
         totalTransitMinutes: 120,
         warnings: []

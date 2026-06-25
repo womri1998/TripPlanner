@@ -1,0 +1,199 @@
+# TripPlanner follow-up tasks
+
+Audit date: 2026-06-21
+
+This backlog is based on the available TripPlanner conversation history and the current repository state. It includes only requests that are incomplete, unverified, or not safely delivered yet.
+
+## Current verification snapshot
+
+- `npm test`: 99 passed, 1 skipped (`tests/live.integration.test.ts`).
+- `npm run lint`: passes with six `@next/next/no-img-element` warnings.
+- `npm run build`: passes with the same image warnings and a child-process deprecation warning.
+- `.env.local` does not exist, so real Google, Google OAuth, OpenAI, and Gemini workflows are not currently configured locally.
+- The newest feature work is still a large uncommitted working tree on `codex/build-mvp-for-ai-trip-planning-system-slvt41`.
+
+## P0 — unblock real use and preserve the work
+
+### T-001 — Commit and publish the current implementation
+
+The Google/LLM, account, collaboration, and later workspace features exist only as uncommitted local changes. This leaves the newest version easy to lose and absent from `dev`/`main`.
+
+- [ ] Review the dirty working tree and remove accidental/generated files.
+- [ ] Commit the implementation in coherent changesets.
+- [ ] Push the Codex branch.
+- [ ] Open a PR against `dev`, run CI, and merge it.
+- [ ] Promote the tested release from `dev` to `main` using the agreed branch workflow.
+- [ ] Confirm only `main`, `dev`, and genuinely ahead Codex branches remain.
+
+Done when the working tree is clean and the current application is reproducible from the remote repository.
+
+### T-002 — Configure real Google, LLM, and Google sign-in services
+
+The conversations requesting real Google data, LLM planning, and Google login are not operational yet because `.env.local` and external service configuration are missing.
+
+- [ ] Copy `.env.local.example` to `.env.local`; keep it Git-ignored.
+- [ ] Enable billing plus Places API (New), Routes API, and Maps JavaScript API.
+- [ ] Create separate restricted Google server and browser API keys.
+- [ ] Configure either OpenAI or Gemini credentials, billing, and an available model ID.
+- [ ] Create a Google OAuth Web client, register `http://localhost:3000/api/auth/google/callback`, and add development test users.
+- [ ] Set `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and the redirect URI.
+- [ ] Restart the app and verify that Google sign-in and one real trip generation complete without missing-key errors.
+
+Done when a local user can sign in with Google and generate a plan containing real Google place IDs, rich place data, photos, and route geometry.
+
+## P1 — complete the promised acceptance coverage
+
+### T-003 — Run and strengthen the real-provider acceptance test
+
+The opt-in live test has never run in the current checkout and currently checks only day count, place IDs, and the presence of one polyline.
+
+- [ ] Run `RUN_LIVE_INTEGRATION_TESTS=true npm run test:live` with real credentials.
+- [ ] Exercise OpenAI and Gemini separately.
+- [ ] Verify rich Google fields: coordinates, rating/count, address, hours, website, Maps URL, summaries/reviews, and attributed photos.
+- [ ] Verify available route segments have real duration, distance, mode, navigation URL, and overview polyline.
+- [ ] Assert that real mode never silently returns mock data.
+- [ ] Verify a refinement reroutes only affected days.
+- [ ] Keep the test opt-in and document its expected API cost.
+
+Done when the two-day Paris acceptance scenario passes against real services.
+
+### T-004 — Finish map/itinerary synchronization and Maps SDK tests
+
+`tests/mapLayers.test.ts` tests only two pure styling helpers. It does not use a mocked Google Maps SDK or verify card, marker, and polyline interaction.
+
+- [ ] Add a mocked Maps JavaScript SDK integration test.
+- [ ] Verify trip, day, and segment layers render the correct routes and markers.
+- [ ] Verify there are no artificial overnight connections between days.
+- [ ] Verify place-card selection updates the map.
+- [ ] Verify marker selection identifies and visibly focuses the matching itinerary card.
+- [ ] Verify route-segment selection highlights the leg and mutes the rest of the day.
+- [ ] Decide whether Activities and Routing should be shown together or add explicit navigation/focus so cross-page synchronization is obvious.
+- [ ] Verify mixed-mode styling and whole-day-link suppression.
+
+Done when synchronization is bidirectional, visible to the user, and covered beyond helper-function tests.
+
+### T-005 — Add the remaining planner failure and repair tests
+
+Several cases explicitly requested in the implementation plan are still untested.
+
+- [ ] Test unresolved and ambiguous place candidates.
+- [ ] Test partial Google Place Details responses.
+- [ ] Test unavailable routes and mixed available/unavailable days.
+- [ ] Test Google/LLM API failures without mock fallback.
+- [ ] Test that infeasible schedules trigger at most one LLM repair pass.
+- [ ] Test that only affected days are sent to and replaced by the repair pass.
+- [ ] Test that failed repairs preserve the initial plan and expose a visible warning.
+- [ ] Test photo proxy validation, `no-store` headers, and attribution rendering.
+
+Done when the failure behavior promised by the real-provider plan is deterministic and regression-tested.
+
+### T-006 — Verify the complete multi-user workflow in the browser
+
+Unit tests cover the core data model, but the requested account/collaboration experience has not been verified end to end with multiple real sessions.
+
+- [ ] Register and log in with a local account.
+- [ ] Sign in with Google and link Google to an existing local account.
+- [ ] Create a shared trip and join it from a second account.
+- [ ] Save different budgets, pace, interests, food, accessibility, must-see, exclusion, and notes per member.
+- [ ] Exercise owner, editor, voter, and viewer permissions through the UI.
+- [ ] Create, vote in, close, and display results for a poll.
+- [ ] Rebuild the itinerary and confirm each member's preferences reach the LLM prompt and appear in the result.
+- [ ] Add browser-level regression coverage for these workflows.
+
+Done when two users can complete the full collaboration flow without direct API calls.
+
+## P2 — required before hosted multi-user deployment
+
+### T-007 — Replace local JSON persistence with deployment-grade storage
+
+The current `.tripplanner/data.json` store is intentionally limited to local or single-instance use and cannot safely support a hosted multi-instance application.
+
+- [ ] Introduce PostgreSQL with migrations and database constraints.
+- [ ] Add transactional handling for memberships, role changes, polls, versions, and concurrent plan edits.
+- [ ] Move sessions, OAuth state, and rate limiting to shared durable storage.
+- [ ] Encrypt Google OAuth, Calendar, and Gmail refresh tokens at rest.
+- [ ] Add backup, restore, retention, and account/trip deletion paths.
+- [ ] Either adopt a mature authentication library or complete an independent security review of the custom OAuth/session implementation.
+- [ ] Add production deployment and migration documentation.
+
+Done when multiple application instances can safely serve concurrent users.
+
+### T-008 — Clear remaining release-quality warnings
+
+- [ ] Replace raw `<img>` usage with an appropriate optimized image strategy, or document narrowly scoped exceptions where Google attribution/proxy behavior requires it.
+- [ ] Remove the `shell: true` child-process deprecation/security warning from `scripts/next-onedrive.mjs`.
+- [ ] Re-run tests, lint, and build with no unexpected warnings.
+
+## P3 — new product surfaces
+
+### T-009 — In-car clients (CarPlay & Android Auto) — backend layer first
+
+See [ADR-0003](docs/adr/0003-in-car-clients.md). In-car platforms cannot run the web app;
+they need native templates driven by a companion app. The leverage point is a
+client-agnostic backend layer that needs no platform entitlement and also unlocks Siri
+Shortcuts / Bluetooth briefings on any phone today. Native template surfaces are an
+additive phase on the ADR-0002 React Native + Expo app.
+
+- [ ] **L0 (this repo, no gate):** add a bearer-token auth path beside the session cookie
+      (reuse the hashed-token store); decide the token model (OAuth device/PKCE vs
+      phone-issued PAT).
+- [ ] Add slim, bearer-authed, `withTelemetry`-wrapped `/api/incar/*` read endpoints:
+      `trips`, `trips/{id}/today`, `trips/{id}/next`.
+- [ ] Add `GET /api/incar/trips/{id}/narration?scope=day|next` returning server-built,
+      TTS-ready short text.
+- [ ] Add `POST /api/incar/voice` wrapping `consult`/`refine` → concise speakable reply +
+      a confirm-first `pendingChange` diff (read & adjust; never silent writes).
+- [ ] **L1 (RN+Expo app):** Siri Shortcuts / App Intents entry points + a Bluetooth audio
+      briefing that work in any car, phone in pocket.
+- [ ] **L2 (gated):** CarPlay **Driving-Task** scene via `react-native-carplay` (list/info/
+      POI templates, briefing playback, push-to-talk adjust, nav handed to Maps); request the
+      Apple entitlement.
+- [ ] **L3 (gated):** Android Auto **POI** scene (AA bridge still beta); pass Google
+      pre-launch approval.
+- [ ] Voice pipeline: on-device STT/TTS first, motion gating, one-decision-per-turn,
+      mandatory spoken confirm before applying a change.
+- [ ] **L4 (optional, depends on T-007):** live updates/push and proactive "leave now".
+
+Done when, at minimum, L0 is shipped (in-car backend layer with auth, read, narration, and
+confirm-first voice endpoints), with the native phases tracked as a follow-on.
+
+### T-010 — Cross-platform client architecture: shared core + capability ports
+
+See [ADR-0004](docs/adr/0004-cross-platform-client-architecture.md). Target matrix: web (exists),
+iOS/Android native (camera, sensors, live navigation, in-car), and future Windows/macOS/Linux
+desktop. No single UI framework spans all of these; the shared spine is the backend + a pure-TS
+core, with two UI families (React-DOM for web/desktop, RN for mobile/car) meeting at the core.
+
+- [x] **Extract `packages/core`** (framework-agnostic TS) from `src/`: all 24 `src/domain/*`
+      modules (zod schemas, constraint engine, money/geo/units, estimates/meals/transport/
+      weather/taste). Resolved to source via `tsconfig` `paths` + the Vitest alias
+      (`@tripplanner/core`); npm-workspace wiring deliberately deferred (pnpm-vs-Nx open
+      question + OneDrive symlink friction). Backend imports it; build + 210 tests green.
+      *(API-client extraction still pending — there's no dedicated client module yet.)*
+- [x] Define **capability ports** in core (`packages/core/src/ports/`) — `LocationPort`,
+      `SensorPort`, `CameraPort`, `MediaLibraryPort`, `NavPort`, `NotificationPort`,
+      `StoragePort`, `AuthTokenPort`, plus a `Capabilities` bag. Standalone
+      `tsconfig` (`lib: es2022`, no DOM/Node) type-checks core in isolation so a forbidden
+      react/next/node import fails fast — the boundary guard until an ESLint rule lands.
+- [ ] Implement ports for the **RN+Expo** app (`expo-camera`/vision-camera, `expo-sensors`,
+      `expo-location` background) — ties to ADR-0002 L2 and T-009.
+- [ ] **`NavPort` Phase A:** live glanceable guidance (ETA / next turn / "leave now") +
+      hand-off deep link to Maps; CarPlay stays Driving-Task, AA stays POI.
+- [ ] **`NavPort` Phase B (optional/later):** `MapboxNavProvider` for branded turn-by-turn;
+      request Apple Navigation entitlement + AA NAVIGATION category. Swap-in, not a rewrite.
+- [ ] **Desktop (lower priority, later):** Tauri 2 shell over the web UI (covers Win/macOS/
+      **Linux**); keep the web view layer shell-ready in the meantime. Not `react-native-windows`.
+- [ ] Monorepo tooling (pnpm + Turborepo vs Nx) and a lint/boundary rule keeping `core`
+      free of React/DOM/RN/Node-only imports.
+
+Done when `packages/core` is the single shared domain, the capability ports exist with at least
+the web + RN implementations, and adding a new platform is implementing ports (not a fork).
+
+## Requests verified as complete or informational
+
+- Local startup command and Windows Node/npm setup.
+- Initial branch cleanup and creation of `main`/`dev`.
+- Core OpenAI/Gemini provider abstraction, Google Places/Routes adapters, photo proxy, and deterministic constraint pipeline.
+- Core local accounts, profiles, roles, invite codes, per-member preferences, polls, and group-aware generation.
+- API pricing/free-usage questions; these require no repository work.
+- The unrelated personalized-pet request; it is not part of TripPlanner.

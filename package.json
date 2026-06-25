@@ -3,25 +3,33 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "node scripts/next-onedrive.mjs dev",
+    "build": "node scripts/next-onedrive.mjs build",
+    "start": "node scripts/next-onedrive.mjs start",
     "lint": "next lint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:live": "vitest run tests/live.integration.test.ts"
   },
   "dependencies": {
-    "next": "15.3.2",
+    "next": "15.5.19",
+    "openai": "^6.44.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "zod": "3.23.8"
+    "zod": "^3.25.28",
+    "zod-to-json-schema": "^3.25.2"
   },
   "devDependencies": {
+    "@types/google.maps": "^3.65.1",
     "@types/node": "22.15.21",
     "@types/react": "19.1.6",
     "@types/react-dom": "19.1.5",
     "eslint": "9.27.0",
-    "eslint-config-next": "15.3.2",
+    "eslint-config-next": "15.5.19",
     "typescript": "5.8.3",
-    "vitest": "2.1.8"
+    "vitest": "4.1.9"
+  },
+  "overrides": {
+    "postcss": "^8.5.15",
+    "js-yaml": "^4.2.0"
   }
 }

@@ -23,12 +23,19 @@
       }
     ],
     "types": [
-      "vitest/globals"
+      "vitest/globals",
+      "google.maps"
     ],
     "baseUrl": ".",
     "paths": {
       "@/*": [
         "*"
+      ],
+      "@tripplanner/core": [
+        "packages/core/src/index.ts"
+      ],
+      "@tripplanner/core/*": [
+        "packages/core/src/*"
       ]
     }
   },

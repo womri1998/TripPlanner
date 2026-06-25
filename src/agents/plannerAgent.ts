@@ -1,14 +1,22 @@
-import { TripRequest, ItineraryDay } from "../domain/schemas";
+import { ChatMessage, ConsultationResult, PlannerDayDraft, PlannerDraft, PlannerRepair, TripPlan, TripRequest } from "@tripplanner/core/schemas";
+import { ILLMProvider } from "../llm/types";
 
 export class PlannerAgent {
-  public buildSkeleton(request: TripRequest): Omit<ItineraryDay, "stops" | "totalActivityMinutes" | "totalTransitMinutes" | "warnings">[] {
-    const days = request.numberOfDays ?? 3;
-    return Array.from({ length: days }, (_, idx) => ({
-      dayNumber: idx + 1,
-      date: request.startDate,
-      title: `Day ${idx + 1} in ${request.destination}`,
-      summary: `Balanced day focused on ${(request.interests ?? ["highlights"]).join(", ")}`,
-      meals: [{ mealType: "lunch", note: "Plan near your midday attraction." }]
-    }));
+  public constructor(private readonly llm: ILLMProvider) {}
+
+  public consult(messages: ChatMessage[], request: TripRequest): Promise<ConsultationResult> {
+    return this.llm.consult(messages, request);
+  }
+
+  public createDraft(request: TripRequest): Promise<PlannerDraft> {
+    return this.llm.createPlan(request);
+  }
+
+  public repair(request: TripRequest, days: PlannerDayDraft[], issues: string[]): Promise<PlannerRepair> {
+    return this.llm.repairPlan(request, days, issues);
+  }
+
+  public refine(request: TripRequest, plan: TripPlan, instruction: string): Promise<PlannerRepair> {
+    return this.llm.refinePlan(request, plan, instruction);
   }
 }
