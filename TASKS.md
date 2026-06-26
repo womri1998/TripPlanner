@@ -220,6 +220,11 @@ phone. Built as runnable vertical slices so it can be verified on-device (Expo G
       (derives only for older trips); web `TripWorkspaceProvider` does the same on save + load.
       Fully additive (request optional). Tested (`collaboration.test.ts`). Removes the refine
       preference-faithfulness caveat and sets up faithful regeneration.
+- [x] **Regenerate (mobile):** "↻ Rebuild" on the trip screen rebuilds the whole itinerary from
+      the saved request — confirm dialog → `generatePlan(trip.request)` → `updateTrip` → overlay
+      while it runs. Shown only when the trip has a stored `request` (vs refine's targeted edit).
+      *(Solo rebuild-from-my-brief; the web's group-aware `/collaboration/.../generate` — merging
+      member prefs — isn't on mobile yet.)*
 - [ ] **Workspace pages:** Overview, Activities, Commodities, Economy, Tasks, Routing, Versions,
       Management — port screen by screen.
 - [ ] **Maps** (`react-native-maps`), **photos** (camera + media-library ports), **calendar**,

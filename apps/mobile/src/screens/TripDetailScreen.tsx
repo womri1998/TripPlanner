@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -57,6 +58,7 @@ export const TripDetailScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
   const [refining, setRefining] = useState(false);
   const [refineNote, setRefineNote] = useState<string | null>(null);
   const [refineError, setRefineError] = useState<string | null>(null);
+  const [regenerating, setRegenerating] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -94,12 +96,46 @@ export const TripDetailScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
     }
   };
 
+  const doRegenerate = async () => {
+    if (!trip?.request) return;
+    setRegenerating(true);
+    setRefineError(null);
+    try {
+      // Rebuild the whole itinerary from the saved request (vs refine's targeted edit).
+      const plan = await api.generatePlan(trip.request);
+      const updated = await api.updateTrip(tripId, { plan });
+      setTrip(updated);
+      setRefineNote(null);
+    } catch (err) {
+      setRefineError(err instanceof ApiError ? err.message : "Couldn't rebuild the trip. Try again.");
+    } finally {
+      setRegenerating(false);
+    }
+  };
+
+  const confirmRegenerate = () => {
+    if (!trip?.request || regenerating || refining) return;
+    Alert.alert(
+      "Rebuild this trip?",
+      "This replaces the current itinerary with a fresh one built from your saved preferences. Your refinements to it will be lost.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Rebuild", style: "destructive", onPress: () => void doRegenerate() }
+      ]
+    );
+  };
+
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View style={styles.header}>
         <TouchableOpacity onPress={back} hitSlop={12}>
           <Text style={styles.back}>‹ Trips</Text>
         </TouchableOpacity>
+        {trip?.plan && trip.request ? (
+          <TouchableOpacity onPress={confirmRegenerate} hitSlop={12} disabled={regenerating || refining}>
+            <Text style={[styles.rebuild, (regenerating || refining) && styles.rebuildDisabled]}>↻ Rebuild</Text>
+          </TouchableOpacity>
+        ) : null}
       </View>
 
       {!trip && !error ? (
@@ -153,14 +189,25 @@ export const TripDetailScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
           ) : null}
         </>
       ) : null}
+
+      {regenerating ? (
+        <View style={styles.overlay}>
+          <ActivityIndicator color={theme.accent} size="large" />
+          <Text style={styles.overlayText}>Rebuilding from your preferences…</Text>
+        </View>
+      ) : null}
     </KeyboardAvoidingView>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.bg },
-  header: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
   back: { color: theme.accent, fontSize: 16, fontWeight: "600" },
+  rebuild: { color: theme.accent, fontSize: 15, fontWeight: "600" },
+  rebuildDisabled: { opacity: 0.5 },
+  overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(11,16,32,0.86)", alignItems: "center", justifyContent: "center", gap: 14, padding: 24 },
+  overlayText: { color: theme.text, fontSize: 16, fontWeight: "600", textAlign: "center" },
   title: { color: theme.text, fontSize: 26, fontWeight: "700" },
   destination: { color: theme.muted, fontSize: 15, marginTop: 2 },
   summary: { color: theme.muted, fontSize: 14, marginTop: 12, lineHeight: 20 },
