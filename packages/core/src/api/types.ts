@@ -39,10 +39,45 @@ export interface AuthResult {
   token: string;
 }
 
+/** A traveler's default planning preferences (mirrors the server PreferenceSet). */
+export interface PreferenceSet {
+  budgetLevel?: "low" | "medium" | "high";
+  pace?: "relaxed" | "balanced" | "intense";
+  interests: string[];
+  foodPreferences: string[];
+  /** Cross-trip taste model — not edited on mobile yet. */
+  mealHistory: unknown[];
+  mealVariety?: number;
+  accessibilityNeeds: string[];
+  mustSee: string[];
+  exclusions: string[];
+  notes?: string;
+}
+
+/** A reusable traveler profile (`GET /api/profile`). */
+export interface UserProfile {
+  userId: string;
+  displayName: string;
+  bio: string;
+  homeCity: string;
+  avatarUrl?: string;
+  defaultPreferences: PreferenceSet;
+  photoStorageTier?: "free" | "plus" | "standard" | "pro";
+}
+
+/** Partial profile update (`PATCH /api/profile`). */
+export interface ProfilePatch {
+  displayName?: string;
+  bio?: string;
+  homeCity?: string;
+  avatarUrl?: string;
+  defaultPreferences?: Partial<PreferenceSet>;
+}
+
 /** Current session as seen by `GET /api/auth/session` (user is null when signed out). */
 export interface SessionInfo {
   user: PublicUser | null;
-  profile?: unknown;
+  profile?: UserProfile | null;
 }
 
 /** A trip as it appears in the user's list (`GET /api/collaboration/trips`). */

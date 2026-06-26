@@ -4,7 +4,7 @@ import { api } from "../api";
 import { secureTokenStore } from "../auth/tokenStore";
 
 /** A tiny navigation stack — enough for the first slices without a navigation library. */
-export type Route = { name: "trips" } | { name: "tripDetail"; tripId: string } | { name: "consult" };
+export type Route = { name: "trips" } | { name: "tripDetail"; tripId: string } | { name: "consult" } | { name: "profile" };
 
 interface AppState {
   /** undefined while restoring the session on launch; null when signed out. */

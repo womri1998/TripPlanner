@@ -37,9 +37,14 @@ export const TripsScreen: React.FC = () => {
           <Text style={styles.title}>Your trips</Text>
           {user ? <Text style={styles.subtitle}>{user.name}</Text> : null}
         </View>
-        <TouchableOpacity onPress={logout}>
-          <Text style={styles.logout}>Sign out</Text>
-        </TouchableOpacity>
+        <View style={styles.headerActions}>
+          <TouchableOpacity onPress={() => navigate({ name: "profile" })}>
+            <Text style={styles.logout}>Profile</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={logout}>
+            <Text style={styles.logout}>Sign out</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <TouchableOpacity style={styles.planButton} onPress={() => navigate({ name: "consult" })}>
@@ -85,6 +90,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
   title: { color: theme.text, fontSize: 26, fontWeight: "700" },
   subtitle: { color: theme.muted, fontSize: 14 },
+  headerActions: { flexDirection: "row", gap: 16 },
   logout: { color: theme.accent, fontSize: 15, fontWeight: "600" },
   planButton: { backgroundColor: theme.accent, marginHorizontal: 16, marginTop: 10, borderRadius: 12, paddingVertical: 13, alignItems: "center" },
   planButtonText: { color: "#fff", fontSize: 15, fontWeight: "700" },

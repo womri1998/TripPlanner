@@ -207,7 +207,11 @@ phone. Built as runnable vertical slices so it can be verified on-device (Expo G
       `@tripplanner/core` to source (no workspace); secure-store `AuthTokenPort`; login → trips
       list → trip detail (days + stops). Backend build + 219 tests green. On-device run is the
       user's step (Expo Go + LAN IP; see `apps/mobile/README.md`).
-- [~] **Auth parity:** register + Google sign-in DONE; profile still to do.
+- [x] **Auth parity:** register + Google sign-in + **profile** all DONE.
+      - Profile (`ProfileScreen`): account info (email, Google-linked/password badges) + edit display
+        name, home city, bio, and default preferences (budget/pace segmented controls; interests/
+        food/accessibility/must-see/exclusions as comma lists). Client `getProfile`/`updateProfile`
+        (GET/PATCH `/api/profile`); reached from the Trips header.
       - Register: `/api/auth/token` also registers when a `name` is supplied (shares register/login
         rate limits); client `register`; LoginScreen has a sign-in/create-account toggle.
       - Google (native): `signInWithGoogleIdToken` verifies an ID token via Google tokeninfo

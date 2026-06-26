@@ -100,6 +100,23 @@ describe("core API client", () => {
     expect(url).toBe("http://x:3000/api/collaboration/trips/t1");
   });
 
+  it("gets and PATCHes the profile", async () => {
+    const calls: { url: string; method: string; body?: string }[] = [];
+    const stub: Fetcher = async (url, init) => {
+      calls.push({ url, method: init?.method ?? "GET", body: init?.body });
+      return ok({ userId: "u1", displayName: "Mo", bio: "", homeCity: "Berlin", defaultPreferences: { interests: [], foodPreferences: [], mealHistory: [], accessibilityNeeds: [], mustSee: [], exclusions: [] } });
+    };
+    const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });
+
+    const profile = await client.getProfile();
+    expect(profile.homeCity).toBe("Berlin");
+    expect(calls[0]).toMatchObject({ url: "http://x:3000/api/profile", method: "GET" });
+
+    await client.updateProfile({ homeCity: "Kyoto", defaultPreferences: { interests: ["food"] } });
+    expect(calls[1].method).toBe("PATCH");
+    expect(JSON.parse(calls[1].body!).defaultPreferences.interests).toEqual(["food"]);
+  });
+
   it("raises ApiError carrying the server status and code on failure", async () => {
     const stub: Fetcher = async () => fail(401, { error: "Authentication required.", code: "UNAUTHENTICATED" });
     const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });

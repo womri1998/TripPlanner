@@ -1,6 +1,6 @@
 import type { ChatMessage, ConsultationResult, TripPlan, TripRequest, TripRequestPatch } from "../schemas";
 import type { Fetcher, HttpRequestInit } from "./http";
-import type { AuthResult, CreateTripInput, RefineInput, RefineResult, SessionInfo, TripDetail, TripSummary } from "./types";
+import type { AuthResult, CreateTripInput, ProfilePatch, RefineInput, RefineResult, SessionInfo, TripDetail, TripSummary, UserProfile } from "./types";
 
 /** A failed API call. `status` is the HTTP status; `code` is the server's `x-error-code` body field when present. */
 export class ApiError extends Error {
@@ -35,6 +35,10 @@ export interface ApiClient {
   session(): Promise<SessionInfo>;
   /** Revoke the current token server-side. */
   logout(): Promise<void>;
+  /** The signed-in user's reusable traveler profile. */
+  getProfile(): Promise<UserProfile>;
+  /** Update the profile (display name, home city, bio, default preferences). */
+  updateProfile(patch: ProfilePatch): Promise<UserProfile>;
   /** The signed-in user's trips, newest first. */
   listTrips(): Promise<TripSummary[]>;
   /** One trip with its full plan and members. */
@@ -79,6 +83,8 @@ export const createApiClient = (options: ApiClientOptions): ApiClient => {
       request<AuthResult>("/api/auth/google/native", { method: "POST", body: JSON.stringify({ idToken }) }),
     session: () => request<SessionInfo>("/api/auth/session"),
     logout: () => request<void>("/api/auth/logout", { method: "POST" }),
+    getProfile: () => request<UserProfile>("/api/profile"),
+    updateProfile: (patch) => request<UserProfile>("/api/profile", { method: "PATCH", body: JSON.stringify(patch) }),
     listTrips: () => request<TripSummary[]>("/api/collaboration/trips"),
     getTrip: (tripId) => request<TripDetail>(`/api/collaboration/trips/${encodeURIComponent(tripId)}`),
     consult: (messages, tripRequest) =>
