@@ -1,7 +1,17 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import type { TripDetail } from "@tripplanner/core/api";
-import type { ItineraryDay, Stop } from "@tripplanner/core/schemas";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
+} from "react-native";
+import { ApiError, type TripDetail } from "@tripplanner/core/api";
+import { type ItineraryDay, type Stop, tripRequestSchema } from "@tripplanner/core/schemas";
 import { api } from "../api";
 import { useApp } from "../state/AppState";
 import { theme } from "../ui/theme";
@@ -43,6 +53,11 @@ export const TripDetailScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
   const [trip, setTrip] = useState<TripDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [instruction, setInstruction] = useState("");
+  const [refining, setRefining] = useState(false);
+  const [refineNote, setRefineNote] = useState<string | null>(null);
+  const [refineError, setRefineError] = useState<string | null>(null);
+
   useEffect(() => {
     let active = true;
     (async () => {
@@ -58,8 +73,29 @@ export const TripDetailScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
     };
   }, [tripId]);
 
+  const refine = async () => {
+    const text = instruction.trim();
+    if (!text || !trip?.plan || refining) return;
+    setRefining(true);
+    setRefineError(null);
+    try {
+      // The saved trip carries the plan but not the original request; derive a minimal
+      // one from the plan (tripRequestSchema fills the rest with defaults).
+      const request = tripRequestSchema.parse({ destination: trip.plan.destination });
+      const result = await api.refine({ request, plan: trip.plan, instruction: text });
+      const updated = await api.updateTrip(tripId, { plan: result.plan });
+      setTrip(updated);
+      setRefineNote(result.assistantMessage);
+      setInstruction("");
+    } catch (err) {
+      setRefineError(err instanceof ApiError ? err.message : "Couldn't apply that change. Try rephrasing.");
+    } finally {
+      setRefining(false);
+    }
+  };
+
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View style={styles.header}>
         <TouchableOpacity onPress={back} hitSlop={12}>
           <Text style={styles.back}>‹ Trips</Text>
@@ -71,19 +107,53 @@ export const TripDetailScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
       ) : error ? (
         <Text style={styles.error}>{error}</Text>
       ) : trip ? (
-        <ScrollView contentContainerStyle={{ padding: 16 }}>
-          <Text style={styles.title}>{trip.title}</Text>
-          <Text style={styles.destination}>{trip.destination}</Text>
-          {trip.plan?.summary ? <Text style={styles.summary}>{trip.plan.summary}</Text> : null}
+        <>
+          <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
+            <Text style={styles.title}>{trip.title}</Text>
+            <Text style={styles.destination}>{trip.destination}</Text>
+            {trip.plan?.summary ? <Text style={styles.summary}>{trip.plan.summary}</Text> : null}
+
+            {refineNote ? (
+              <View style={styles.note}>
+                <Text style={styles.noteLabel}>Planner</Text>
+                <Text style={styles.noteText}>{refineNote}</Text>
+              </View>
+            ) : null}
+
+            {trip.plan ? (
+              trip.plan.days.map((day) => <DayCard key={day.dayNumber} day={day} />)
+            ) : (
+              <Text style={styles.empty}>This trip is still a draft — no itinerary generated yet.</Text>
+            )}
+          </ScrollView>
 
           {trip.plan ? (
-            trip.plan.days.map((day) => <DayCard key={day.dayNumber} day={day} />)
-          ) : (
-            <Text style={styles.empty}>This trip is still a draft — no itinerary generated yet.</Text>
-          )}
-        </ScrollView>
+            <View style={styles.refineBar}>
+              {refineError ? <Text style={styles.refineErrorText}>{refineError}</Text> : null}
+              {refining ? <Text style={styles.refiningText}>Applying your change…</Text> : null}
+              <View style={styles.refineRow}>
+                <TextInput
+                  style={styles.refineInput}
+                  value={instruction}
+                  onChangeText={setInstruction}
+                  placeholder="Refine: e.g. make day 2 more relaxed, add a museum…"
+                  placeholderTextColor={theme.muted}
+                  editable={!refining}
+                  multiline
+                />
+                <TouchableOpacity
+                  style={[styles.refineButton, (refining || !instruction.trim()) && styles.refineButtonDisabled]}
+                  onPress={refine}
+                  disabled={refining || !instruction.trim()}
+                >
+                  {refining ? <ActivityIndicator color="#fff" /> : <Text style={styles.refineButtonText}>Refine</Text>}
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : null}
+        </>
       ) : null}
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -96,6 +166,9 @@ const styles = StyleSheet.create({
   summary: { color: theme.muted, fontSize: 14, marginTop: 12, lineHeight: 20 },
   empty: { color: theme.muted, marginTop: 24, textAlign: "center" },
   error: { color: theme.danger, textAlign: "center", marginTop: 40, paddingHorizontal: 20 },
+  note: { backgroundColor: "#16271f", borderColor: "#2c5d47", borderWidth: 1, borderRadius: 12, padding: 12, marginTop: 14 },
+  noteLabel: { color: "#5bd6a0", fontSize: 11, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 4 },
+  noteText: { color: theme.text, fontSize: 14, lineHeight: 20 },
   dayCard: { backgroundColor: theme.card, borderColor: theme.border, borderWidth: 1, borderRadius: theme.radius, padding: 16, marginTop: 16 },
   dayTitle: { color: theme.text, fontSize: 17, fontWeight: "700" },
   daySummary: { color: theme.muted, fontSize: 13, marginTop: 4, marginBottom: 6, lineHeight: 18 },
@@ -107,5 +180,24 @@ const styles = StyleSheet.create({
   stopDesc: { color: theme.muted, fontSize: 13, marginTop: 4, lineHeight: 18 },
   stopFooter: { flexDirection: "row", gap: 12, marginTop: 6 },
   stopTime: { color: theme.muted, fontSize: 12 },
-  stopRating: { color: "#ffd166", fontSize: 12 }
+  stopRating: { color: "#ffd166", fontSize: 12 },
+  refineBar: { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth, padding: 12, gap: 6 },
+  refineErrorText: { color: theme.danger, fontSize: 13 },
+  refiningText: { color: theme.muted, fontSize: 13 },
+  refineRow: { flexDirection: "row", gap: 8, alignItems: "flex-end" },
+  refineInput: {
+    flex: 1,
+    backgroundColor: theme.card,
+    borderColor: theme.border,
+    borderWidth: 1,
+    borderRadius: 12,
+    color: theme.text,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 15,
+    maxHeight: 120
+  },
+  refineButton: { backgroundColor: theme.accent, borderRadius: 12, paddingHorizontal: 18, paddingVertical: 12, alignItems: "center", justifyContent: "center", minWidth: 76 },
+  refineButtonDisabled: { opacity: 0.5 },
+  refineButtonText: { color: "#fff", fontWeight: "700" }
 });

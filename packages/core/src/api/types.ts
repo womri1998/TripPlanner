@@ -1,11 +1,24 @@
-import type { MemberRole, TripPlan } from "../schemas";
+import type { MemberRole, TripPlan, TripRequestPatch } from "../schemas";
 
-/** Body for creating a trip (`POST /api/collaboration/trips`); pass a generated plan to save it. */
+/** Body for creating/updating a trip (`POST`/`PATCH /api/collaboration/trips`); pass a plan to save it. */
 export interface CreateTripInput {
   title?: string;
   destination?: string;
   plan?: TripPlan;
   visibility?: "public" | "private";
+}
+
+/** Body for `POST /api/trips/refine`: an instruction applied to a plan, in the request's context. */
+export interface RefineInput {
+  request: TripRequestPatch;
+  plan: TripPlan;
+  instruction: string;
+}
+
+/** Result of a refine turn: the updated plan plus the planner's explanation of what changed. */
+export interface RefineResult {
+  plan: TripPlan;
+  assistantMessage: string;
 }
 
 /** A signed-in user as the API exposes it (mirrors the server's PublicUser). */

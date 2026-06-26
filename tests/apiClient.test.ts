@@ -69,6 +69,37 @@ describe("core API client", () => {
     expect(JSON.parse(body!).destination).toBe("Kyoto");
   });
 
+  it("posts { request, plan, instruction } to /api/trips/refine", async () => {
+    let url = "";
+    let body: string | undefined;
+    const stub: Fetcher = async (u, init) => {
+      url = u;
+      body = init?.body;
+      return ok({ plan: { id: "p2", title: "Kyoto", days: [] }, assistantMessage: "Eased day 2." });
+    };
+    const result = await createApiClient({ baseUrl: "http://x:3000", fetch: stub }).refine({
+      request: { destination: "Kyoto" },
+      plan: { id: "p1", days: [] } as never,
+      instruction: "make day 2 relaxed"
+    });
+    expect(result.assistantMessage).toBe("Eased day 2.");
+    expect(url).toBe("http://x:3000/api/trips/refine");
+    expect(JSON.parse(body!).instruction).toBe("make day 2 relaxed");
+  });
+
+  it("PATCHes /api/collaboration/trips/{id} to save an updated plan", async () => {
+    let method = "";
+    let url = "";
+    const stub: Fetcher = async (u, init) => {
+      url = u;
+      method = init?.method ?? "GET";
+      return ok({ id: "t1", title: "Kyoto" });
+    };
+    await createApiClient({ baseUrl: "http://x:3000", fetch: stub }).updateTrip("t1", { plan: { id: "p2" } as never });
+    expect(method).toBe("PATCH");
+    expect(url).toBe("http://x:3000/api/collaboration/trips/t1");
+  });
+
   it("raises ApiError carrying the server status and code on failure", async () => {
     const stub: Fetcher = async () => fail(401, { error: "Authentication required.", code: "UNAUTHENTICATED" });
     const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });

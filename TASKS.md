@@ -208,9 +208,14 @@ phone. Built as runnable vertical slices so it can be verified on-device (Expo G
       list → trip detail (days + stops). Backend build + 219 tests green. On-device run is the
       user's step (Expo Go + LAN IP; see `apps/mobile/README.md`).
 - [ ] **Auth parity:** register, Google sign-in (mobile OAuth flow), profile.
-- [~] **Planning:** consult chat + generate **DONE** (`apps/mobile/src/screens/ConsultScreen.tsx`;
-      client `consult`/`generatePlan`/`createTrip`) — chat fills the request, "Build" generates a
-      verified plan and saves it as a trip, then opens it. **refine** (post-build edits) still to do.
+- [x] **Planning:** consult chat + generate + **refine** all DONE. Consult
+      (`apps/mobile/src/screens/ConsultScreen.tsx`): chat fills the request, "Build" generates a
+      verified plan, saves it as a trip, opens it. Refine (inline on `TripDetailScreen`): a
+      natural-language instruction re-routes only the changed days (`api.refine`) and saves back
+      (`api.updateTrip`/PATCH), showing the planner's note. Client gained
+      `consult`/`generatePlan`/`createTrip`/`refine`/`updateTrip`.
+      *(Caveat: refine derives a minimal request from the saved plan — the original
+      TripRequest preferences aren't persisted on a server trip yet.)*
 - [ ] **Workspace pages:** Overview, Activities, Commodities, Economy, Tasks, Routing, Versions,
       Management — port screen by screen.
 - [ ] **Maps** (`react-native-maps`), **photos** (camera + media-library ports), **calendar**,

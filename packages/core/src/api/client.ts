@@ -1,6 +1,6 @@
 import type { ChatMessage, ConsultationResult, TripPlan, TripRequest, TripRequestPatch } from "../schemas";
 import type { Fetcher, HttpRequestInit } from "./http";
-import type { AuthResult, CreateTripInput, SessionInfo, TripDetail, TripSummary } from "./types";
+import type { AuthResult, CreateTripInput, RefineInput, RefineResult, SessionInfo, TripDetail, TripSummary } from "./types";
 
 /** A failed API call. `status` is the HTTP status; `code` is the server's `x-error-code` body field when present. */
 export class ApiError extends Error {
@@ -41,6 +41,10 @@ export interface ApiClient {
   generatePlan(request: TripRequest): Promise<TripPlan>;
   /** Persist a trip (pass a generated `plan` to save it); returns the created trip. */
   createTrip(input: CreateTripInput): Promise<TripDetail>;
+  /** Apply a natural-language instruction to a plan; re-routes only the changed days. */
+  refine(input: RefineInput): Promise<RefineResult>;
+  /** Update a trip in place (e.g. save a refined `plan`); returns the updated trip. */
+  updateTrip(tripId: string, input: CreateTripInput): Promise<TripDetail>;
 }
 
 export const createApiClient = (options: ApiClientOptions): ApiClient => {
@@ -74,6 +78,10 @@ export const createApiClient = (options: ApiClientOptions): ApiClient => {
     generatePlan: (tripRequest) =>
       request<TripPlan>("/api/trips/plan", { method: "POST", body: JSON.stringify(tripRequest) }),
     createTrip: (input) =>
-      request<TripDetail>("/api/collaboration/trips", { method: "POST", body: JSON.stringify(input) })
+      request<TripDetail>("/api/collaboration/trips", { method: "POST", body: JSON.stringify(input) }),
+    refine: (input) =>
+      request<RefineResult>("/api/trips/refine", { method: "POST", body: JSON.stringify(input) }),
+    updateTrip: (tripId, input) =>
+      request<TripDetail>(`/api/collaboration/trips/${encodeURIComponent(tripId)}`, { method: "PATCH", body: JSON.stringify(input) })
   };
 };
