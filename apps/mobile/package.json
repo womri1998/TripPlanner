@@ -1,0 +1,30 @@
+{
+  "name": "@tripplanner/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo start --ios",
+    "android": "expo start --android",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "expo": "~52.0.0",
+    "expo-asset": "~11.0.5",
+    "expo-constants": "~17.0.3",
+    "expo-secure-store": "~14.0.0",
+    "expo-status-bar": "~2.0.0",
+    "react": "18.3.1",
+    "react-native": "0.76.9",
+    "zod": "^3.25.28"
+  },
+  "devDependencies": {
+    "@types/react": "~18.3.12",
+    "typescript": "~5.8.3"
+  },
+  "comments": {
+    "versions": "Expo SDK 52 (Expo Go compatible). After `npm install`, run `npx expo install --fix` to reconcile native-module versions to the installed SDK if Metro warns about mismatches.",
+    "core-resolution": "@tripplanner/core is resolved to source by metro.config.js (watchFolders + extraNodeModules) — no workspace install, matching the non-workspace approach in the repo (ADR-0004)."
+  }
+}

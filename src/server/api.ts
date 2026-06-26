@@ -86,6 +86,11 @@ const originOf = (value: string): string | null => {
  * right strictness, since CSRF only concerns ambient-cookie browser requests.
  */
 export const requireSameOrigin = (request: Request): void => {
+  // A bearer token is not an ambient credential — a malicious page can neither read nor
+  // attach it — so bearer-authenticated requests carry no CSRF risk and are exempt. Native
+  // and in-car clients are cross-origin by construction and rely on this (ADR-0003 §D5).
+  if (/^Bearer\s+/i.test(request.headers.get("authorization") ?? "")) return;
+
   const expected = new URL(request.url).origin;
   const origin = request.headers.get("origin");
   const referer = request.headers.get("referer");

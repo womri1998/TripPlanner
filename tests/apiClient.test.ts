@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { ApiError, createApiClient, type Fetcher, type HttpResponse } from "@tripplanner/core/api";
+
+const ok = (body: unknown): HttpResponse => ({ ok: true, status: 200, json: async () => body, text: async () => "" });
+const fail = (status: number, body: unknown): HttpResponse => ({ ok: false, status, json: async () => body, text: async () => "" });
+
+// Compile-time proof that a platform's global fetch is assignable to our Fetcher
+// (so web/RN/Node can pass `fetch` directly). Node 18+ provides a global fetch.
+const _platformFetchIsCompatible: Fetcher = fetch;
+void _platformFetchIsCompatible;
+
+describe("core API client", () => {
+  it("prefixes the base URL, attaches the bearer token, and parses JSON", async () => {
+    const calls: { url: string; headers?: Record<string, string> }[] = [];
+    const stub: Fetcher = async (url, init) => {
+      calls.push({ url, headers: init?.headers });
+      return ok([{ id: "t1", title: "Kyoto", destination: "Kyoto" }]);
+    };
+    const client = createApiClient({ baseUrl: "http://10.0.0.5:3000/", fetch: stub, getToken: () => "tok-123" });
+
+    const trips = await client.listTrips();
+    expect(trips[0].id).toBe("t1");
+    expect(calls[0].url).toBe("http://10.0.0.5:3000/api/collaboration/trips");
+    expect(calls[0].headers?.authorization).toBe("Bearer tok-123");
+  });
+
+  it("omits the Authorization header when there is no token", async () => {
+    let seen: Record<string, string> | undefined;
+    const stub: Fetcher = async (_url, init) => { seen = init?.headers; return ok({ user: null }); };
+    await createApiClient({ baseUrl: "http://x:3000", fetch: stub }).session();
+    expect(seen?.authorization).toBeUndefined();
+  });
+
+  it("posts credentials to /api/auth/token on login", async () => {
+    let body: string | undefined;
+    const stub: Fetcher = async (url, init) => {
+      expect(url).toBe("http://x:3000/api/auth/token");
+      body = init?.body;
+      return ok({ user: { id: "u1", email: "a@b.com" }, token: "tok" });
+    };
+    const result = await createApiClient({ baseUrl: "http://x:3000", fetch: stub }).login("a@b.com", "pw-secret");
+    expect(result.token).toBe("tok");
+    expect(JSON.parse(body!)).toEqual({ email: "a@b.com", password: "pw-secret" });
+  });
+
+  it("raises ApiError carrying the server status and code on failure", async () => {
+    const stub: Fetcher = async () => fail(401, { error: "Authentication required.", code: "UNAUTHENTICATED" });
+    const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });
+    await expect(client.listTrips()).rejects.toBeInstanceOf(ApiError);
+    await expect(client.listTrips()).rejects.toMatchObject({ status: 401, code: "UNAUTHENTICATED" });
+  });
+});

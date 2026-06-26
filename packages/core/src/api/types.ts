@@ -1,0 +1,62 @@
+import type { MemberRole, TripPlan } from "../schemas";
+
+/** A signed-in user as the API exposes it (mirrors the server's PublicUser). */
+export interface PublicUser {
+  id: string;
+  email: string;
+  name: string;
+  image?: string;
+  googleLinked: boolean;
+  localPasswordEnabled: boolean;
+}
+
+/** Result of issuing a bearer token from credentials (`POST /api/auth/token`). */
+export interface AuthResult {
+  user: PublicUser;
+  token: string;
+}
+
+/** Current session as seen by `GET /api/auth/session` (user is null when signed out). */
+export interface SessionInfo {
+  user: PublicUser | null;
+  profile?: unknown;
+}
+
+/** A trip as it appears in the user's list (`GET /api/collaboration/trips`). */
+export interface TripSummary {
+  id: string;
+  title: string;
+  destination: string;
+  role: MemberRole;
+  visibility: "public" | "private";
+  hasPlan: boolean;
+  memberCount: number;
+  openPollCount: number;
+  updatedAt: string;
+}
+
+/** A trip member as decorated by the server (subset we render on mobile). */
+export interface TripMember {
+  userId: string;
+  role: MemberRole;
+  user?: Pick<PublicUser, "id" | "name" | "image">;
+}
+
+/**
+ * Full trip detail (`GET /api/collaboration/trips/{id}`). The `plan` is the canonical
+ * {@link TripPlan} from the core schemas — that's what the day/activity screens render.
+ * `polls` is left opaque here until the collaboration schemas are themselves promoted to core.
+ */
+export interface TripDetail {
+  id: string;
+  title: string;
+  destination: string;
+  ownerId: string;
+  inviteCode: string;
+  visibility: "public" | "private";
+  plan?: TripPlan;
+  members: TripMember[];
+  polls: unknown[];
+  createdAt: string;
+  updatedAt: string;
+}

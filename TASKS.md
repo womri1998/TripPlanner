@@ -134,9 +134,12 @@ client-agnostic backend layer that needs no platform entitlement and also unlock
 Shortcuts / Bluetooth briefings on any phone today. Native template surfaces are an
 additive phase on the ADR-0002 React Native + Expo app.
 
-- [ ] **L0 (this repo, no gate):** add a bearer-token auth path beside the session cookie
-      (reuse the hashed-token store); decide the token model (OAuth device/PKCE vs
-      phone-issued PAT).
+- [x] **L0 (this repo, no gate):** bearer-token auth path beside the session cookie —
+      `getSessionUser`/`destroySession` accept `Authorization: Bearer`, `requireSameOrigin`
+      exempts bearer (CSRF-free by construction), and `POST /api/auth/token` issues a token
+      from local credentials (shares login's rate-limit budget). Tested
+      (`tests/bearerAuth.test.ts`, `tests/sameOrigin.test.ts`). *(Token model = phone-issued
+      session token for now; OAuth device/PKCE still open.)*
 - [ ] Add slim, bearer-authed, `withTelemetry`-wrapped `/api/incar/*` read endpoints:
       `trips`, `trips/{id}/today`, `trips/{id}/next`.
 - [ ] Add `GET /api/incar/trips/{id}/narration?scope=day|next` returning server-built,
@@ -168,15 +171,20 @@ core, with two UI families (React-DOM for web/desktop, RN for mobile/car) meetin
       modules (zod schemas, constraint engine, money/geo/units, estimates/meals/transport/
       weather/taste). Resolved to source via `tsconfig` `paths` + the Vitest alias
       (`@tripplanner/core`); npm-workspace wiring deliberately deferred (pnpm-vs-Nx open
-      question + OneDrive symlink friction). Backend imports it; build + 210 tests green.
-      *(API-client extraction still pending — there's no dedicated client module yet.)*
+      question + OneDrive symlink friction). Backend imports it; build + tests green.
+- [x] **Typed API client** in core (`packages/core/src/api/`) — `createApiClient` over an
+      injectable `Fetcher` (keeps core DOM/Node-free) + bearer token, with `login`, `session`,
+      `logout`, `listTrips`, `getTrip`. Tested (`tests/apiClient.test.ts`). Grows endpoint by
+      endpoint as features are ported.
 - [x] Define **capability ports** in core (`packages/core/src/ports/`) — `LocationPort`,
       `SensorPort`, `CameraPort`, `MediaLibraryPort`, `NavPort`, `NotificationPort`,
       `StoragePort`, `AuthTokenPort`, plus a `Capabilities` bag. Standalone
       `tsconfig` (`lib: es2022`, no DOM/Node) type-checks core in isolation so a forbidden
       react/next/node import fails fast — the boundary guard until an ESLint rule lands.
-- [ ] Implement ports for the **RN+Expo** app (`expo-camera`/vision-camera, `expo-sensors`,
-      `expo-location` background) — ties to ADR-0002 L2 and T-009.
+- [~] Implement ports for the **RN+Expo** app — `AuthTokenPort` done (expo-secure-store,
+      `apps/mobile/src/auth/tokenStore.ts`). Still: `Camera`/`Sensor`/`Location`/`MediaLibrary`/
+      `Notification` (`expo-camera`/vision-camera, `expo-sensors`, `expo-location` background) —
+      ties to ADR-0002 L2 and T-009.
 - [ ] **`NavPort` Phase A:** live glanceable guidance (ETA / next turn / "leave now") +
       hand-off deep link to Maps; CarPlay stays Driving-Task, AA stays POI.
 - [ ] **`NavPort` Phase B (optional/later):** `MapboxNavProvider` for branded turn-by-turn;
@@ -188,6 +196,30 @@ core, with two UI families (React-DOM for web/desktop, RN for mobile/car) meetin
 
 Done when `packages/core` is the single shared domain, the capability ports exist with at least
 the web + RN implementations, and adding a new platform is implementing ports (not a fork).
+
+### T-011 — Mobile app (Expo / React Native): feature parity with the web
+
+The iOS/Android client (`apps/mobile`) consuming `@tripplanner/core` + the shared API client,
+talking to the existing backend with a bearer token. Goal: every web feature available on the
+phone. Built as runnable vertical slices so it can be verified on-device (Expo Go) as it grows.
+
+- [x] **Foundation + first slice (DONE):** Expo SDK 52 app at `apps/mobile`; Metro resolves
+      `@tripplanner/core` to source (no workspace); secure-store `AuthTokenPort`; login → trips
+      list → trip detail (days + stops). Backend build + 219 tests green. On-device run is the
+      user's step (Expo Go + LAN IP; see `apps/mobile/README.md`).
+- [ ] **Auth parity:** register, Google sign-in (mobile OAuth flow), profile.
+- [ ] **Planning:** consult chat, generate, refine (the orchestrator endpoints) with a mobile UX.
+- [ ] **Workspace pages:** Overview, Activities, Commodities, Economy, Tasks, Routing, Versions,
+      Management — port screen by screen.
+- [ ] **Maps** (`react-native-maps`), **photos** (camera + media-library ports), **calendar**,
+      **gmail autofill**, **social feed/follow**, **collaboration** (members/polls/proposals),
+      **weather** chips, **events/busyness**, **notifications**.
+- [ ] **navigation library** (decide: keep the minimal stack vs adopt expo-router/React
+      Navigation) once the screen count grows.
+- [ ] Promote `@tripplanner/core` API client coverage as each feature is ported (it currently
+      covers auth + trips only).
+
+Done when a user can do on the phone everything they can on the web.
 
 ## Requests verified as complete or informational
 

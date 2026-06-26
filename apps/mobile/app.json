@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "TripPlanner",
+    "slug": "tripplanner-mobile",
+    "scheme": "tripplanner",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tripplanner.mobile"
+    },
+    "android": {
+      "package": "com.tripplanner.mobile"
+    },
+    "plugins": [
+      "expo-asset"
+    ]
+  }
+}

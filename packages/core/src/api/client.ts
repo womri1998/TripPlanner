@@ -1,0 +1,66 @@
+import type { Fetcher, HttpRequestInit } from "./http";
+import type { AuthResult, SessionInfo, TripDetail, TripSummary } from "./types";
+
+/** A failed API call. `status` is the HTTP status; `code` is the server's `x-error-code` body field when present. */
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number, readonly code?: string) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+export interface ApiClientOptions {
+  /** Backend origin, e.g. "http://192.168.1.20:3000". */
+  baseUrl: string;
+  /** The platform's `fetch` (browser/RN/Node/Tauri all qualify). */
+  fetch: Fetcher;
+  /** Supplies the stored bearer token (AuthTokenPort on native); null when signed out. */
+  getToken?: () => string | null | Promise<string | null>;
+}
+
+/**
+ * The typed client every UI consumes, talking to the existing backend over HTTP with a
+ * bearer token (ADR-0004's "shared API client"). It is intentionally small for the first
+ * vertical slice — auth + trips — and grows endpoint by endpoint as features are ported.
+ */
+export interface ApiClient {
+  /** Exchange credentials for a bearer token (`POST /api/auth/token`). */
+  login(email: string, password: string): Promise<AuthResult>;
+  /** The current session for the stored token. */
+  session(): Promise<SessionInfo>;
+  /** Revoke the current token server-side. */
+  logout(): Promise<void>;
+  /** The signed-in user's trips, newest first. */
+  listTrips(): Promise<TripSummary[]>;
+  /** One trip with its full plan and members. */
+  getTrip(tripId: string): Promise<TripDetail>;
+}
+
+export const createApiClient = (options: ApiClientOptions): ApiClient => {
+  const base = options.baseUrl.replace(/\/+$/, "");
+
+  const request = async <T>(path: string, init: HttpRequestInit = {}): Promise<T> => {
+    const headers: Record<string, string> = { accept: "application/json", ...init.headers };
+    if (init.body !== undefined) headers["content-type"] = "application/json";
+    const token = options.getToken ? await options.getToken() : null;
+    if (token) headers.authorization = `Bearer ${token}`;
+
+    const response = await options.fetch(`${base}${path}`, { ...init, headers });
+    const payload = (await response.json().catch(() => null)) as { error?: string; code?: string } | T | null;
+
+    if (!response.ok) {
+      const error = payload as { error?: string; code?: string } | null;
+      throw new ApiError(error?.error ?? `Request failed with status ${response.status}.`, response.status, error?.code);
+    }
+    return payload as T;
+  };
+
+  return {
+    login: (email, password) =>
+      request<AuthResult>("/api/auth/token", { method: "POST", body: JSON.stringify({ email, password }) }),
+    session: () => request<SessionInfo>("/api/auth/session"),
+    logout: () => request<void>("/api/auth/logout", { method: "POST" }),
+    listTrips: () => request<TripSummary[]>("/api/collaboration/trips"),
+    getTrip: (tripId) => request<TripDetail>(`/api/collaboration/trips/${encodeURIComponent(tripId)}`)
+  };
+};

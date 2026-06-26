@@ -1,0 +1,40 @@
+import React from "react";
+import { ActivityIndicator, SafeAreaView, StatusBar, StyleSheet, View } from "react-native";
+import { AppStateProvider, useApp } from "./src/state/AppState";
+import { LoginScreen } from "./src/screens/LoginScreen";
+import { TripsScreen } from "./src/screens/TripsScreen";
+import { TripDetailScreen } from "./src/screens/TripDetailScreen";
+import { theme } from "./src/ui/theme";
+
+const Router: React.FC = () => {
+  const { user, route } = useApp();
+
+  // Restoring the session.
+  if (user === undefined) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator color={theme.accent} size="large" />
+      </View>
+    );
+  }
+
+  if (user === null) return <LoginScreen />;
+  if (route.name === "tripDetail") return <TripDetailScreen tripId={route.tripId} />;
+  return <TripsScreen />;
+};
+
+export default function App() {
+  return (
+    <AppStateProvider>
+      <StatusBar barStyle="light-content" backgroundColor={theme.bg} />
+      <SafeAreaView style={styles.safe}>
+        <Router />
+      </SafeAreaView>
+    </AppStateProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: theme.bg },
+  loading: { flex: 1, backgroundColor: theme.bg, alignItems: "center", justifyContent: "center" }
+});

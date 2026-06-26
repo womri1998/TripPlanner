@@ -38,4 +38,13 @@ describe("requireSameOrigin (CSRF guard)", () => {
   it("rejects an unparseable Referer", () => {
     expectRejected(post({ referer: "not a url" }));
   });
+
+  it("exempts a bearer-authenticated request even cross-origin (no ambient credential, no CSRF)", () => {
+    expect(() => requireSameOrigin(post({ authorization: "Bearer abc.def", origin: "https://evil.example" }))).not.toThrow();
+    expect(() => requireSameOrigin(post({ authorization: "bearer abc.def" }))).not.toThrow();
+  });
+
+  it("still enforces same-origin when the Authorization header is not a bearer token", () => {
+    expectRejected(post({ authorization: "Basic dXNlcjpwYXNz", origin: "https://evil.example" }));
+  });
 });
