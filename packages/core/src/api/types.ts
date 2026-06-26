@@ -1,10 +1,12 @@
-import type { MemberRole, TripPlan, TripRequestPatch } from "../schemas";
+import type { MemberRole, TripPlan, TripRequest, TripRequestPatch } from "../schemas";
 
 /** Body for creating/updating a trip (`POST`/`PATCH /api/collaboration/trips`); pass a plan to save it. */
 export interface CreateTripInput {
   title?: string;
   destination?: string;
   plan?: TripPlan;
+  /** The request the plan came from — persist it so refine/regeneration stay preference-faithful. */
+  request?: TripRequest;
   visibility?: "public" | "private";
 }
 
@@ -76,6 +78,8 @@ export interface TripDetail {
   inviteCode: string;
   visibility: "public" | "private";
   plan?: TripPlan;
+  /** The request the plan was generated from, when the trip has one. */
+  request?: TripRequest;
   members: TripMember[];
   polls: unknown[];
   createdAt: string;

@@ -69,18 +69,20 @@ export const listTripsForUser = async (userId: string) =>
 
 export const createCollaborativeTrip = async (userId: string, input: unknown) =>
   updateStore((database) => {
-    const body = input as { title?: string; destination?: string; plan?: unknown; visibility?: TripVisibility };
+    const body = input as { title?: string; destination?: string; plan?: unknown; request?: unknown; visibility?: TripVisibility };
     const plan = body.plan ? tripPlanSchema.parse(body.plan) : undefined;
+    const request = body.request ? tripRequestSchema.parse(body.request) : undefined;
     const profile = database.profiles.find((candidate) => candidate.userId === userId);
     const now = new Date().toISOString();
     const trip: TripRecord = {
       id: randomUUID(),
       title: body.title?.trim() || plan?.title || "Untitled trip",
-      destination: body.destination?.trim() || plan?.destination || "",
+      destination: body.destination?.trim() || plan?.destination || request?.destination || "",
       ownerId: userId,
       inviteCode: inviteCode(),
       visibility: body.visibility === "private" ? "private" : "public",
       plan,
+      request,
       createdAt: now,
       updatedAt: now
     };
@@ -109,11 +111,12 @@ export const updateCollaborativeTrip = async (userId: string, tripId: string, in
     requireRole(requireMembership(database, tripId, userId), ["owner", "editor"]);
     const trip = database.trips.find((candidate) => candidate.id === tripId);
     if (!trip) throw Object.assign(new Error("Trip not found."), { status: 404 });
-    const body = input as { title?: string; destination?: string; plan?: unknown; visibility?: TripVisibility };
+    const body = input as { title?: string; destination?: string; plan?: unknown; request?: unknown; visibility?: TripVisibility };
     if (typeof body.title === "string" && body.title.trim()) trip.title = body.title.trim();
     if (typeof body.destination === "string") trip.destination = body.destination.trim();
     if (body.visibility === "public" || body.visibility === "private") trip.visibility = body.visibility;
     if (body.plan) trip.plan = tripPlanSchema.parse(body.plan);
+    if (body.request) trip.request = tripRequestSchema.parse(body.request);
     trip.updatedAt = new Date().toISOString();
     if (body.plan && trip.plan) snapshotVersion(database, trip.id, trip.plan, userId, "Updated");
     return decorateTrip(database, trip);

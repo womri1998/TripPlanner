@@ -4,8 +4,10 @@ import {
   changeMemberRole,
   createCollaborativeTrip,
   createPoll,
+  getCollaborativeTrip,
   getGroupPlanningRequest,
   joinCollaborativeTrip,
+  updateCollaborativeTrip,
   updateMemberPreferences,
   voteInPoll
 } from "../src/collaboration/service";
@@ -87,5 +89,46 @@ describe("multi-user trip collaboration", () => {
     const trip = await createCollaborativeTrip(owner.id, { title: "Rome", destination: "Rome" });
     await joinCollaborativeTrip(voter.id, trip.inviteCode);
     await expect(createPoll(voter.id, trip.id, { question: "Pick one", options: ["A", "B"] })).rejects.toMatchObject({ code: "INSUFFICIENT_PERMISSION" });
+  });
+});
+
+describe("trip request persistence", () => {
+  beforeEach(() => {
+    process.env.TRIPPLANNER_DATA_FILE = ":memory:";
+    resetMemoryStore();
+  });
+  afterEach(() => {
+    resetMemoryStore();
+    delete process.env.TRIPPLANNER_DATA_FILE;
+  });
+
+  it("stores the request the plan was generated from and returns it on read", async () => {
+    const owner = await registerLocalUser({ email: "req@example.com", password: "a sufficiently long password", name: "Req" });
+
+    const created = await createCollaborativeTrip(owner.id, {
+      title: "Kyoto",
+      destination: "Kyoto",
+      request: { destination: "Kyoto", pace: "relaxed", foodPreferences: ["vegetarian"] }
+    });
+    expect(created.request?.destination).toBe("Kyoto");
+    expect(created.request?.pace).toBe("relaxed");
+    expect(created.request?.foodPreferences).toContain("vegetarian");
+
+    // It round-trips through a fresh read.
+    const fetched = await getCollaborativeTrip(owner.id, created.id);
+    expect(fetched.request?.foodPreferences).toContain("vegetarian");
+
+    // And it can be updated.
+    const updated = await updateCollaborativeTrip(owner.id, created.id, {
+      request: { destination: "Kyoto", pace: "intense", foodPreferences: ["ramen"] }
+    });
+    expect(updated.request?.pace).toBe("intense");
+    expect(updated.request?.foodPreferences).toContain("ramen");
+  });
+
+  it("leaves request undefined when none is provided (older trips)", async () => {
+    const owner = await registerLocalUser({ email: "norq@example.com", password: "a sufficiently long password", name: "NoReq" });
+    const created = await createCollaborativeTrip(owner.id, { title: "Oslo", destination: "Oslo" });
+    expect(created.request).toBeUndefined();
   });
 });

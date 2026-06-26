@@ -174,7 +174,8 @@ export function TripWorkspaceProvider({ tripId, children }: { tripId: string; ch
         setVisibilityState(trip.visibility ?? "public");
         if (trip.plan) {
           setPlanState(trip.plan);
-          setRequest(deriveRequest(trip.plan, trip.members.length));
+          // Prefer the persisted request (preference-faithful); derive only for older trips.
+          setRequest(trip.request ? tripRequestSchema.parse(trip.request) : deriveRequest(trip.plan, trip.members.length));
           initSelection(trip.plan);
         } else {
           setPlanState(null);
@@ -414,6 +415,7 @@ export function TripWorkspaceProvider({ tripId, children }: { tripId: string; ch
     try {
       const trip = await requestJson<CollaborativeTrip>("/api/collaboration/trips", {
         plan,
+        request,
         title: plan.title,
         destination: plan.destination
       });

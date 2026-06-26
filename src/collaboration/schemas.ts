@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { mealHistoryEntrySchema, tripPlanSchema } from "@tripplanner/core/schemas";
+import { mealHistoryEntrySchema, tripPlanSchema, tripRequestSchema } from "@tripplanner/core/schemas";
 import { trailPointSchema, visitSchema } from "@tripplanner/core/progress";
 
 export const memberRoleSchema = z.enum(["owner", "editor", "voter", "viewer"]);
@@ -83,6 +83,8 @@ export const collaborativeTripSchema = z.object({
   inviteCode: z.string(),
   visibility: tripVisibilitySchema.default("public"),
   plan: tripPlanSchema.optional(),
+  /** The request the plan was generated from (optional; absent on older trips). */
+  request: tripRequestSchema.optional(),
   /** Defaults to `ownerId` when unset (ADR-0001 D5 owner-owns accounting). */
   billingOwnerId: z.string().optional(),
   /** Free-tier linked Google Photos shared album (ADR-0001 D7). */

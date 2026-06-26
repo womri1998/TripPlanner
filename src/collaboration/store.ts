@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { decryptSecret, encryptSecret } from "../auth/secretCrypto";
-import { TripPlan } from "@tripplanner/core/schemas";
+import { TripPlan, TripRequest } from "@tripplanner/core/schemas";
 import { BlobRef, TripPhoto } from "../photos/schemas";
 import { MemberRole, Poll, PreferenceSet, TripVisibility, UserProfile } from "./schemas";
 
@@ -45,6 +45,8 @@ export type TripRecord = {
   /** Public trips surface in the social feed; defaults to public for new trips. */
   visibility?: TripVisibility;
   plan?: TripPlan;
+  /** The traveler's request the plan was generated from — kept so refine/regeneration stay preference-faithful. */
+  request?: TripRequest;
   /** Owner-owns photo accounting (ADR-0001 D5); defaults to `ownerId` when unset. */
   billingOwnerId?: string;
   /** Free-tier photo path (ADR-0001 D7): a linked Google Photos shared album. */

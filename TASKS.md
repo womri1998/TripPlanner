@@ -214,8 +214,12 @@ phone. Built as runnable vertical slices so it can be verified on-device (Expo G
       natural-language instruction re-routes only the changed days (`api.refine`) and saves back
       (`api.updateTrip`/PATCH), showing the planner's note. Client gained
       `consult`/`generatePlan`/`createTrip`/`refine`/`updateTrip`.
-      *(Caveat: refine derives a minimal request from the saved plan — the original
-      TripRequest preferences aren't persisted on a server trip yet.)*
+- [x] **Persist the TripRequest on trips:** `collaborativeTripSchema` + `TripRecord` carry an
+      optional `request`; create/update store it; create derives `destination` from it as a
+      fallback. Mobile build saves `{ plan, request }` and refine prefers the stored request
+      (derives only for older trips); web `TripWorkspaceProvider` does the same on save + load.
+      Fully additive (request optional). Tested (`collaboration.test.ts`). Removes the refine
+      preference-faithfulness caveat and sets up faithful regeneration.
 - [ ] **Workspace pages:** Overview, Activities, Commodities, Economy, Tasks, Routing, Versions,
       Management — port screen by screen.
 - [ ] **Maps** (`react-native-maps`), **photos** (camera + media-library ports), **calendar**,

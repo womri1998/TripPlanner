@@ -79,9 +79,9 @@ export const TripDetailScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
     setRefining(true);
     setRefineError(null);
     try {
-      // The saved trip carries the plan but not the original request; derive a minimal
-      // one from the plan (tripRequestSchema fills the rest with defaults).
-      const request = tripRequestSchema.parse({ destination: trip.plan.destination });
+      // Prefer the request the trip was generated from (preference-faithful); fall back to a
+      // minimal one derived from the plan for older trips saved before requests were persisted.
+      const request = trip.request ?? tripRequestSchema.parse({ destination: trip.plan.destination });
       const result = await api.refine({ request, plan: trip.plan, instruction: text });
       const updated = await api.updateTrip(tripId, { plan: result.plan });
       setTrip(updated);

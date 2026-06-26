@@ -119,7 +119,8 @@ export const ConsultScreen: React.FC = () => {
     setError(null);
     try {
       const plan = await api.generatePlan(request);
-      const trip = await api.createTrip({ plan });
+      // Persist the request alongside the plan so later refines keep the traveler's preferences.
+      const trip = await api.createTrip({ plan, request });
       reset([{ name: "trips" }, { name: "tripDetail", tripId: trip.id }]);
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Couldn't build the itinerary. Try again.");
