@@ -1,4 +1,5 @@
 import type { MemberRole, TripPlan, TripRequest, TripRequestPatch } from "../schemas";
+import type { PlanDiff } from "../planDiff";
 
 /** Body for creating/updating a trip (`POST`/`PATCH /api/collaboration/trips`); pass a plan to save it. */
 export interface CreateTripInput {
@@ -98,6 +99,59 @@ export interface TripMember {
   userId: string;
   role: MemberRole;
   user?: Pick<PublicUser, "id" | "name" | "image">;
+  /** This member's per-trip preferences (override their profile defaults; feed the group rebuild). */
+  preferences?: PreferenceSet;
+}
+
+/** A user as the server attaches it to versions/proposals/comments. */
+export interface LeanUser {
+  id: string;
+  name: string;
+  image?: string;
+}
+
+/** A snapshot in a trip's version history (`GET /api/collaboration/trips/{id}/versions`). */
+export interface TripVersion {
+  id: string;
+  label: string;
+  createdAt: string;
+  author: LeanUser | null;
+  isCurrent: boolean;
+  dayCount: number;
+  stopCount: number;
+  /** Change vs. the previous snapshot (null for the oldest). */
+  diff: PlanDiff | null;
+}
+
+export interface ProposalComment {
+  id: string;
+  text: string;
+  createdAt: string;
+  user: LeanUser | null;
+}
+
+/** A member-submitted change proposal (`GET /api/collaboration/trips/{id}/proposals`). */
+export interface Proposal {
+  id: string;
+  title: string;
+  message: string;
+  status: "open" | "approved" | "rejected";
+  createdAt: string;
+  decidedAt?: string;
+  author: LeanUser | null;
+  decidedBy: LeanUser | null;
+  dayCount: number;
+  stopCount: number;
+  /** Change vs. the trip's current plan. */
+  diff: PlanDiff | null;
+  comments: ProposalComment[];
+}
+
+/** Body for creating a proposal (`POST /api/collaboration/trips/{id}/proposals`): a proposed plan. */
+export interface CreateProposalInput {
+  title?: string;
+  message?: string;
+  plan: TripPlan;
 }
 
 export type PollKind = "place" | "date" | "budget" | "activity" | "custom";

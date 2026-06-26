@@ -242,13 +242,19 @@ phone. Built as runnable vertical slices so it can be verified on-device (Expo G
 - [x] **Collaboration views (members/polls/invite):** `TripCollaborationScreen` (from the trip
       "Group" button) — invite code, members + owner role-change, polls (vote/close/create), and
       the group rebuild. `JoinTripScreen` (from Trips "Join") joins by invite code. Client gained
-      `joinTrip`/`changeMemberRole`/`createPoll`/`votePoll`/`closePoll`/`regenerateGroup` + Poll
-      types. Tested. *(Still TODO: per-trip member preference editing, proposals, versions.)*
+      `joinTrip`/`changeMemberRole`/`createPoll`/`votePoll`/`closePoll`/`regenerateGroup` + Poll types.
+- [x] **Collaboration — per-trip prefs, proposals, versions** (hub links on `TripCollaborationScreen`):
+      `MemberPreferencesScreen` edits this member's per-trip preferences (feed the group rebuild);
+      `VersionsScreen` lists snapshots (diff highlights) + restore (editor+); `ProposalsScreen` lists
+      proposals with diffs/comments, approve/reject (editor+), comment, and **propose a change**
+      (refine → createProposal). Client gained `updateMemberPreferences`/`listVersions`/
+      `restoreVersion`/`listProposals`/`createProposal`/`commentOnProposal`/`decideProposal` +
+      Version/Proposal types (and `TripMember.preferences`). Tested. **Collaboration parity reached.**
 - [ ] **Workspace pages:** Overview, Activities, Commodities, Economy, Tasks, Routing, Versions,
       Management — port screen by screen.
 - [ ] **Maps** (`react-native-maps`), **photos** (camera + media-library ports), **calendar**,
-      **gmail autofill**, **social feed/follow**, **collaboration** (per-trip prefs, proposals,
-      versions — members/polls done), **weather** chips, **events/busyness**, **notifications**.
+      **gmail autofill**, **social feed/follow**, **weather** chips, **events/busyness**,
+      **notifications**. *(Collaboration done: members/polls/join/group-rebuild + prefs/proposals/versions.)*
 - [ ] **navigation library** (decide: keep the minimal stack vs adopt expo-router/React
       Navigation) once the screen count grows.
 - [ ] Promote `@tripplanner/core` API client coverage as each feature is ported (it currently

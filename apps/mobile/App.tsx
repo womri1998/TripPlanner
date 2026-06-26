@@ -8,6 +8,9 @@ import { ConsultScreen } from "./src/screens/ConsultScreen";
 import { ProfileScreen } from "./src/screens/ProfileScreen";
 import { TripCollaborationScreen } from "./src/screens/TripCollaborationScreen";
 import { JoinTripScreen } from "./src/screens/JoinTripScreen";
+import { MemberPreferencesScreen } from "./src/screens/MemberPreferencesScreen";
+import { VersionsScreen } from "./src/screens/VersionsScreen";
+import { ProposalsScreen } from "./src/screens/ProposalsScreen";
 import { theme } from "./src/ui/theme";
 
 const Router: React.FC = () => {
@@ -27,6 +30,9 @@ const Router: React.FC = () => {
   if (route.name === "profile") return <ProfileScreen />;
   if (route.name === "joinTrip") return <JoinTripScreen />;
   if (route.name === "collaboration") return <TripCollaborationScreen tripId={route.tripId} />;
+  if (route.name === "memberPreferences") return <MemberPreferencesScreen tripId={route.tripId} />;
+  if (route.name === "versions") return <VersionsScreen tripId={route.tripId} />;
+  if (route.name === "proposals") return <ProposalsScreen tripId={route.tripId} />;
   if (route.name === "tripDetail") return <TripDetailScreen tripId={route.tripId} />;
   return <TripsScreen />;
 };

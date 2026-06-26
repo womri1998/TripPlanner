@@ -20,7 +20,7 @@ const splitCsv = (value: string): string[] => value.split(",").map((part) => par
 const ASSIGNABLE_ROLES: MemberRole[] = ["editor", "voter", "viewer"];
 
 export const TripCollaborationScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
-  const { back, user } = useApp();
+  const { back, user, navigate } = useApp();
   const [trip, setTrip] = useState<TripDetail | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -155,6 +155,21 @@ export const TripCollaborationScreen: React.FC<{ tripId: string }> = ({ tripId }
             </TouchableOpacity>
           ) : null}
 
+          <View style={styles.links}>
+            <TouchableOpacity style={styles.linkRow} onPress={() => navigate({ name: "memberPreferences", tripId })}>
+              <Text style={styles.linkText}>My preferences for this trip</Text>
+              <Text style={styles.linkChevron}>›</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.linkRow} onPress={() => navigate({ name: "proposals", tripId })}>
+              <Text style={styles.linkText}>Change proposals</Text>
+              <Text style={styles.linkChevron}>›</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.linkRow, styles.linkRowLast]} onPress={() => navigate({ name: "versions", tripId })}>
+              <Text style={styles.linkText}>Version history</Text>
+              <Text style={styles.linkChevron}>›</Text>
+            </TouchableOpacity>
+          </View>
+
           <Text style={styles.sectionTitle}>Members ({trip.members.length})</Text>
           {trip.members.map((member) => {
             const name = member.user?.name ?? "Member";
@@ -267,6 +282,11 @@ const styles = StyleSheet.create({
   groupRebuild: { backgroundColor: "#1d2742", borderColor: theme.accent, borderWidth: 1, borderRadius: theme.radius, padding: 16, marginTop: 14 },
   groupRebuildText: { color: theme.accent, fontSize: 16, fontWeight: "700" },
   groupRebuildHint: { color: theme.muted, fontSize: 13, marginTop: 4 },
+  links: { backgroundColor: theme.card, borderColor: theme.border, borderWidth: 1, borderRadius: theme.radius, marginTop: 14 },
+  linkRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 14, borderBottomColor: theme.border, borderBottomWidth: StyleSheet.hairlineWidth },
+  linkRowLast: { borderBottomWidth: 0 },
+  linkText: { color: theme.text, fontSize: 15 },
+  linkChevron: { color: theme.muted, fontSize: 18 },
   sectionTitle: { color: theme.text, fontSize: 17, fontWeight: "700", marginTop: 22, marginBottom: 8 },
   memberRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: theme.card, borderColor: theme.border, borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 8 },
   memberName: { color: theme.text, fontSize: 15, fontWeight: "600" },

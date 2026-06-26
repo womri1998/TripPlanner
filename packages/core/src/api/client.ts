@@ -1,6 +1,22 @@
 import type { ChatMessage, ConsultationResult, MemberRole, TripPlan, TripRequest, TripRequestPatch } from "../schemas";
 import type { Fetcher, HttpRequestInit } from "./http";
-import type { AuthResult, CreatePollInput, CreateTripInput, Poll, ProfilePatch, RefineInput, RefineResult, SessionInfo, TripDetail, TripSummary, UserProfile } from "./types";
+import type {
+  AuthResult,
+  CreatePollInput,
+  CreateProposalInput,
+  CreateTripInput,
+  PreferenceSet,
+  Poll,
+  ProfilePatch,
+  Proposal,
+  RefineInput,
+  RefineResult,
+  SessionInfo,
+  TripDetail,
+  TripSummary,
+  TripVersion,
+  UserProfile
+} from "./types";
 
 /** A failed API call. `status` is the HTTP status; `code` is the server's `x-error-code` body field when present. */
 export class ApiError extends Error {
@@ -67,6 +83,20 @@ export interface ApiClient {
   closePoll(tripId: string, pollId: string): Promise<Poll>;
   /** Rebuild the itinerary from the whole group's merged preferences (owner/editor). */
   regenerateGroup(tripId: string): Promise<TripDetail>;
+  /** Update the signed-in member's per-trip preferences. */
+  updateMemberPreferences(tripId: string, patch: Partial<PreferenceSet>): Promise<PreferenceSet>;
+  /** A trip's version history, newest first. */
+  listVersions(tripId: string): Promise<TripVersion[]>;
+  /** Restore a snapshot as the current plan (owner/editor). */
+  restoreVersion(tripId: string, versionId: string): Promise<{ restored: boolean; plan: TripPlan }>;
+  /** Change proposals on a trip. */
+  listProposals(tripId: string): Promise<Proposal[]>;
+  /** Submit a proposed plan change. */
+  createProposal(tripId: string, input: CreateProposalInput): Promise<Proposal>;
+  /** Add a comment to a proposal. */
+  commentOnProposal(tripId: string, proposalId: string, text: string): Promise<Proposal>;
+  /** Approve (applies it) or reject a proposal (owner/editor). */
+  decideProposal(tripId: string, proposalId: string, decision: "approve" | "reject"): Promise<Proposal>;
 }
 
 export const createApiClient = (options: ApiClientOptions): ApiClient => {
@@ -123,6 +153,20 @@ export const createApiClient = (options: ApiClientOptions): ApiClient => {
     closePoll: (tripId, pollId) =>
       request<Poll>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/polls/${encodeURIComponent(pollId)}/close`, { method: "POST" }),
     regenerateGroup: (tripId) =>
-      request<TripDetail>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/generate`, { method: "POST" })
+      request<TripDetail>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/generate`, { method: "POST" }),
+    updateMemberPreferences: (tripId, patch) =>
+      request<PreferenceSet>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/preferences`, { method: "PATCH", body: JSON.stringify(patch) }),
+    listVersions: (tripId) =>
+      request<TripVersion[]>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/versions`),
+    restoreVersion: (tripId, versionId) =>
+      request<{ restored: boolean; plan: TripPlan }>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/versions/${encodeURIComponent(versionId)}/restore`, { method: "POST" }),
+    listProposals: (tripId) =>
+      request<Proposal[]>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/proposals`),
+    createProposal: (tripId, input) =>
+      request<Proposal>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/proposals`, { method: "POST", body: JSON.stringify(input) }),
+    commentOnProposal: (tripId, proposalId, text) =>
+      request<Proposal>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/proposals/${encodeURIComponent(proposalId)}/comments`, { method: "POST", body: JSON.stringify({ text }) }),
+    decideProposal: (tripId, proposalId, decision) =>
+      request<Proposal>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/proposals/${encodeURIComponent(proposalId)}/decide`, { method: "POST", body: JSON.stringify({ decision }) })
   };
 };

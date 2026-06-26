@@ -141,6 +141,31 @@ describe("core API client", () => {
     expect(calls[4]).toMatchObject({ url: "http://x:3000/api/collaboration/trips/t1/generate", method: "POST" });
   });
 
+  it("hits the right preferences / versions / proposals endpoints", async () => {
+    const calls: { url: string; method: string; body?: string }[] = [];
+    const stub: Fetcher = async (url, init) => {
+      calls.push({ url, method: init?.method ?? "GET", body: init?.body });
+      return ok({ id: "x" });
+    };
+    const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });
+
+    await client.updateMemberPreferences("t1", { interests: ["food"] });
+    await client.listVersions("t1");
+    await client.restoreVersion("t1", "v9");
+    await client.listProposals("t1");
+    await client.commentOnProposal("t1", "pr1", "nice");
+    await client.decideProposal("t1", "pr1", "approve");
+
+    expect(calls[0]).toMatchObject({ url: "http://x:3000/api/collaboration/trips/t1/preferences", method: "PATCH" });
+    expect(calls[1]).toMatchObject({ url: "http://x:3000/api/collaboration/trips/t1/versions", method: "GET" });
+    expect(calls[2]).toMatchObject({ url: "http://x:3000/api/collaboration/trips/t1/versions/v9/restore", method: "POST" });
+    expect(calls[3]).toMatchObject({ url: "http://x:3000/api/collaboration/trips/t1/proposals", method: "GET" });
+    expect(calls[4]).toMatchObject({ url: "http://x:3000/api/collaboration/trips/t1/proposals/pr1/comments", method: "POST" });
+    expect(JSON.parse(calls[4].body!)).toEqual({ text: "nice" });
+    expect(calls[5]).toMatchObject({ url: "http://x:3000/api/collaboration/trips/t1/proposals/pr1/decide", method: "POST" });
+    expect(JSON.parse(calls[5].body!)).toEqual({ decision: "approve" });
+  });
+
   it("raises ApiError carrying the server status and code on failure", async () => {
     const stub: Fetcher = async () => fail(401, { error: "Authentication required.", code: "UNAUTHENTICATED" });
     const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });
