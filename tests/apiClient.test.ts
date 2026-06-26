@@ -43,6 +43,32 @@ describe("core API client", () => {
     expect(JSON.parse(body!)).toEqual({ email: "a@b.com", password: "pw-secret" });
   });
 
+  it("wraps consult as { messages, request } and posts to /api/planner/consult", async () => {
+    let url = "";
+    let body: string | undefined;
+    const stub: Fetcher = async (u, init) => {
+      url = u;
+      body = init?.body;
+      return ok({ assistantMessage: "Where to?", requestPatch: {}, readiness: "needs_more_information", missingFields: [] });
+    };
+    const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });
+    const result = await client.consult([{ role: "user", content: "plan Kyoto" }], { destination: "Kyoto" });
+    expect(result.readiness).toBe("needs_more_information");
+    expect(url).toBe("http://x:3000/api/planner/consult");
+    expect(JSON.parse(body!)).toEqual({ messages: [{ role: "user", content: "plan Kyoto" }], request: { destination: "Kyoto" } });
+  });
+
+  it("posts the raw request to /api/trips/plan when generating", async () => {
+    let body: string | undefined;
+    const stub: Fetcher = async (u, init) => {
+      expect(u).toBe("http://x:3000/api/trips/plan");
+      body = init?.body;
+      return ok({ id: "p1", title: "Kyoto", days: [] });
+    };
+    await createApiClient({ baseUrl: "http://x:3000", fetch: stub }).generatePlan({ destination: "Kyoto" } as never);
+    expect(JSON.parse(body!).destination).toBe("Kyoto");
+  });
+
   it("raises ApiError carrying the server status and code on failure", async () => {
     const stub: Fetcher = async () => fail(401, { error: "Authentication required.", code: "UNAUTHENTICATED" });
     const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });

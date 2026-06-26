@@ -1,5 +1,13 @@
 import type { MemberRole, TripPlan } from "../schemas";
 
+/** Body for creating a trip (`POST /api/collaboration/trips`); pass a generated plan to save it. */
+export interface CreateTripInput {
+  title?: string;
+  destination?: string;
+  plan?: TripPlan;
+  visibility?: "public" | "private";
+}
+
 /** A signed-in user as the API exposes it (mirrors the server's PublicUser). */
 export interface PublicUser {
   id: string;

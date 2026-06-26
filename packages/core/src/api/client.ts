@@ -1,5 +1,6 @@
+import type { ChatMessage, ConsultationResult, TripPlan, TripRequest, TripRequestPatch } from "../schemas";
 import type { Fetcher, HttpRequestInit } from "./http";
-import type { AuthResult, SessionInfo, TripDetail, TripSummary } from "./types";
+import type { AuthResult, CreateTripInput, SessionInfo, TripDetail, TripSummary } from "./types";
 
 /** A failed API call. `status` is the HTTP status; `code` is the server's `x-error-code` body field when present. */
 export class ApiError extends Error {
@@ -34,6 +35,12 @@ export interface ApiClient {
   listTrips(): Promise<TripSummary[]>;
   /** One trip with its full plan and members. */
   getTrip(tripId: string): Promise<TripDetail>;
+  /** One conversational planning turn: returns the assistant reply, a request patch, and readiness. */
+  consult(messages: ChatMessage[], request: TripRequestPatch): Promise<ConsultationResult>;
+  /** Generate a full, verified itinerary from a request (multi-agent; expensive). */
+  generatePlan(request: TripRequest): Promise<TripPlan>;
+  /** Persist a trip (pass a generated `plan` to save it); returns the created trip. */
+  createTrip(input: CreateTripInput): Promise<TripDetail>;
 }
 
 export const createApiClient = (options: ApiClientOptions): ApiClient => {
@@ -61,6 +68,12 @@ export const createApiClient = (options: ApiClientOptions): ApiClient => {
     session: () => request<SessionInfo>("/api/auth/session"),
     logout: () => request<void>("/api/auth/logout", { method: "POST" }),
     listTrips: () => request<TripSummary[]>("/api/collaboration/trips"),
-    getTrip: (tripId) => request<TripDetail>(`/api/collaboration/trips/${encodeURIComponent(tripId)}`)
+    getTrip: (tripId) => request<TripDetail>(`/api/collaboration/trips/${encodeURIComponent(tripId)}`),
+    consult: (messages, tripRequest) =>
+      request<ConsultationResult>("/api/planner/consult", { method: "POST", body: JSON.stringify({ messages, request: tripRequest }) }),
+    generatePlan: (tripRequest) =>
+      request<TripPlan>("/api/trips/plan", { method: "POST", body: JSON.stringify(tripRequest) }),
+    createTrip: (input) =>
+      request<TripDetail>("/api/collaboration/trips", { method: "POST", body: JSON.stringify(input) })
   };
 };
