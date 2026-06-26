@@ -3,6 +3,8 @@ import type { Fetcher, HttpRequestInit } from "./http";
 import type {
   AuthResult,
   BookingProposal,
+  CalendarStatus,
+  CalendarSyncResult,
   CreatePollInput,
   CreateProposalInput,
   CreateTripInput,
@@ -112,6 +114,19 @@ export interface ApiClient {
   scanGmail(plan: TripPlan): Promise<GmailScanResult>;
   /** Apply the reviewed proposals to a plan and return the updated plan. */
   applyGmail(plan: TripPlan, proposals: BookingProposal[]): Promise<{ plan: TripPlan }>;
+
+  // --- Google Calendar sync ---
+  /** Whether the signed-in user has connected Google Calendar. */
+  calendarStatus(): Promise<CalendarStatus>;
+  /** Get the Google consent URL to connect Calendar; open it in a browser (native flow). */
+  calendarAuthUrl(): Promise<{ authorizationUrl: string }>;
+  /** Disconnect Google Calendar. */
+  calendarDisconnect(): Promise<void>;
+  /**
+   * Push the plan's stops & meals to a Google Calendar (idempotent). `scope: "user"` (default)
+   * syncs the signed-in user's calendar; `scope: "trip"` syncs every member who has connected.
+   */
+  syncCalendar(plan: TripPlan, scope?: "user" | "trip"): Promise<CalendarSyncResult>;
 }
 
 export const createApiClient = (options: ApiClientOptions): ApiClient => {
@@ -189,6 +204,12 @@ export const createApiClient = (options: ApiClientOptions): ApiClient => {
     gmailDisconnect: () => request<void>("/api/gmail/status", { method: "DELETE" }),
     scanGmail: (plan) => request<GmailScanResult>("/api/gmail/scan", { method: "POST", body: JSON.stringify({ plan }) }),
     applyGmail: (plan, proposals) =>
-      request<{ plan: TripPlan }>("/api/gmail/apply", { method: "POST", body: JSON.stringify({ plan, proposals }) })
+      request<{ plan: TripPlan }>("/api/gmail/apply", { method: "POST", body: JSON.stringify({ plan, proposals }) }),
+
+    calendarStatus: () => request<CalendarStatus>("/api/calendar/status"),
+    calendarAuthUrl: () => request<{ authorizationUrl: string }>("/api/calendar/google/start?mode=native"),
+    calendarDisconnect: () => request<void>("/api/calendar/status", { method: "DELETE" }),
+    syncCalendar: (plan, scope = "user") =>
+      request<CalendarSyncResult>("/api/calendar/sync", { method: "POST", body: JSON.stringify({ plan, scope }) })
   };
 };

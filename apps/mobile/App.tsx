@@ -12,6 +12,7 @@ import { MemberPreferencesScreen } from "./src/screens/MemberPreferencesScreen";
 import { VersionsScreen } from "./src/screens/VersionsScreen";
 import { ProposalsScreen } from "./src/screens/ProposalsScreen";
 import { GmailScreen } from "./src/screens/GmailScreen";
+import { CalendarScreen } from "./src/screens/CalendarScreen";
 import { theme } from "./src/ui/theme";
 
 const Router: React.FC = () => {
@@ -35,6 +36,7 @@ const Router: React.FC = () => {
   if (route.name === "versions") return <VersionsScreen tripId={route.tripId} />;
   if (route.name === "proposals") return <ProposalsScreen tripId={route.tripId} />;
   if (route.name === "gmail") return <GmailScreen tripId={route.tripId} />;
+  if (route.name === "calendar") return <CalendarScreen tripId={route.tripId} />;
   if (route.name === "tripDetail") return <TripDetailScreen tripId={route.tripId} />;
   return <TripsScreen />;
 };

@@ -14,7 +14,8 @@ export type Route =
   | { name: "memberPreferences"; tripId: string }
   | { name: "versions"; tripId: string }
   | { name: "proposals"; tripId: string }
-  | { name: "gmail"; tripId: string };
+  | { name: "gmail"; tripId: string }
+  | { name: "calendar"; tripId: string };
 
 interface AppState {
   /** undefined while restoring the session on launch; null when signed out. */

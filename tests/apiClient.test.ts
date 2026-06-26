@@ -189,6 +189,29 @@ describe("core API client", () => {
     expect(calls[4]).toMatchObject({ url: "http://x:3000/api/gmail/status", method: "DELETE" });
   });
 
+  it("hits the right Calendar endpoints (status, connect URL, sync scopes, disconnect)", async () => {
+    const calls: { url: string; method: string; body?: string }[] = [];
+    const stub: Fetcher = async (url, init) => {
+      calls.push({ url, method: init?.method ?? "GET", body: init?.body });
+      return ok({ scope: "user", summary: {} });
+    };
+    const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });
+    const plan = { id: "p1", days: [] } as never;
+
+    await client.calendarStatus();
+    await client.calendarAuthUrl();
+    await client.syncCalendar(plan);
+    await client.syncCalendar(plan, "trip");
+    await client.calendarDisconnect();
+
+    expect(calls[0]).toMatchObject({ url: "http://x:3000/api/calendar/status", method: "GET" });
+    expect(calls[1]).toMatchObject({ url: "http://x:3000/api/calendar/google/start?mode=native", method: "GET" });
+    expect(calls[2]).toMatchObject({ url: "http://x:3000/api/calendar/sync", method: "POST" });
+    expect(JSON.parse(calls[2].body!).scope).toBe("user");
+    expect(JSON.parse(calls[3].body!).scope).toBe("trip");
+    expect(calls[4]).toMatchObject({ url: "http://x:3000/api/calendar/status", method: "DELETE" });
+  });
+
   it("raises ApiError carrying the server status and code on failure", async () => {
     const stub: Fetcher = async () => fail(401, { error: "Authentication required.", code: "UNAUTHENTICATED" });
     const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });

@@ -182,6 +182,27 @@ export interface GmailScanResult {
   bookings?: unknown[];
 }
 
+/** Google Calendar connection status (`GET /api/calendar/status`). */
+export interface CalendarStatus {
+  connected: boolean;
+  googleEmail?: string;
+  updatedAt?: string;
+}
+
+/** Per-sync event tally. */
+export interface CalendarSyncSummary {
+  created: number;
+  updated: number;
+  deleted: number;
+  unchanged: number;
+  total: number;
+}
+
+/** Result of `POST /api/calendar/sync`: one summary (my calendar) or a per-member map (whole trip). */
+export type CalendarSyncResult =
+  | { scope: "user"; summary: CalendarSyncSummary }
+  | { scope: "trip"; results: Record<string, CalendarSyncSummary | { error: string }> };
+
 export type PollKind = "place" | "date" | "budget" | "activity" | "custom";
 export interface PollOption {
   id: string;

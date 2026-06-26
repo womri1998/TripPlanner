@@ -258,9 +258,15 @@ phone. Built as runnable vertical slices so it can be verified on-device (Expo G
       new plan (new pure `POST /api/gmail/apply`) → saved via `updateTrip`. Client gained
       `gmailStatus`/`gmailAuthUrl`/`gmailDisconnect`/`scanGmail`/`applyGmail` + types. Tested.
       *(Connect OAuth needs the user's Gmail credentials + on-device verification.)*
-- [ ] **Maps** (`react-native-maps`), **photos** (camera + media-library ports), **calendar**,
+- [x] **Calendar sync** (`CalendarScreen`, from the trip's "Sync to Google Calendar" button):
+      connect (read-only OAuth via expo-web-browser; new `?mode=native` JSON variant of the start
+      route), then sync the plan's stops/meals to **my** calendar or, for owner/editor, **everyone's**
+      (`POST /api/calendar/sync` with `scope` user|trip; idempotent). Client gained `calendarStatus`/
+      `calendarAuthUrl`/`calendarDisconnect`/`syncCalendar` + types. Tested. *(Connect OAuth needs the
+      user's Google Calendar credentials + on-device verification.)*
+- [ ] **Maps** (`react-native-maps`), **photos** (camera + media-library ports),
       **social feed/follow**, **weather** chips, **events/busyness**, **notifications**.
-      *(Done: collaboration, gmail auto-fill.)*
+      *(Done: collaboration, gmail auto-fill, calendar sync.)*
 - [ ] **navigation library** (decide: keep the minimal stack vs adopt expo-router/React
       Navigation) once the screen count grows.
 - [ ] Promote `@tripplanner/core` API client coverage as each feature is ported (it currently

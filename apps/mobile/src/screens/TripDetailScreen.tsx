@@ -168,6 +168,12 @@ export const TripDetailScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
             ) : null}
 
             {trip.plan ? (
+              <TouchableOpacity style={styles.gmailButton} onPress={() => navigate({ name: "calendar", tripId })}>
+                <Text style={styles.gmailButtonText}>🗓 Sync to Google Calendar</Text>
+              </TouchableOpacity>
+            ) : null}
+
+            {trip.plan ? (
               trip.plan.days.map((day) => <DayCard key={day.dayNumber} day={day} />)
             ) : (
               <Text style={styles.empty}>This trip is still a draft — no itinerary generated yet.</Text>
