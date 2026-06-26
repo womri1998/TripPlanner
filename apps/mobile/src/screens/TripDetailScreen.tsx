@@ -162,6 +162,12 @@ export const TripDetailScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
             ) : null}
 
             {trip.plan ? (
+              <TouchableOpacity style={styles.gmailButton} onPress={() => navigate({ name: "gmail", tripId })}>
+                <Text style={styles.gmailButtonText}>📧 Auto-fill prices & times from Gmail</Text>
+              </TouchableOpacity>
+            ) : null}
+
+            {trip.plan ? (
               trip.plan.days.map((day) => <DayCard key={day.dayNumber} day={day} />)
             ) : (
               <Text style={styles.empty}>This trip is still a draft — no itinerary generated yet.</Text>
@@ -219,6 +225,8 @@ const styles = StyleSheet.create({
   summary: { color: theme.muted, fontSize: 14, marginTop: 12, lineHeight: 20 },
   empty: { color: theme.muted, marginTop: 24, textAlign: "center" },
   error: { color: theme.danger, textAlign: "center", marginTop: 40, paddingHorizontal: 20 },
+  gmailButton: { backgroundColor: theme.card, borderColor: theme.border, borderWidth: 1, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, marginTop: 16, alignItems: "center" },
+  gmailButtonText: { color: theme.accent, fontSize: 14, fontWeight: "600" },
   note: { backgroundColor: "#16271f", borderColor: "#2c5d47", borderWidth: 1, borderRadius: 12, padding: 12, marginTop: 14 },
   noteLabel: { color: "#5bd6a0", fontSize: 11, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 4 },
   noteText: { color: theme.text, fontSize: 14, lineHeight: 20 },

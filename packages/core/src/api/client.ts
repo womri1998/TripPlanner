@@ -2,9 +2,12 @@ import type { ChatMessage, ConsultationResult, MemberRole, TripPlan, TripRequest
 import type { Fetcher, HttpRequestInit } from "./http";
 import type {
   AuthResult,
+  BookingProposal,
   CreatePollInput,
   CreateProposalInput,
   CreateTripInput,
+  GmailScanResult,
+  GmailStatus,
   PreferenceSet,
   Poll,
   ProfilePatch,
@@ -97,6 +100,18 @@ export interface ApiClient {
   commentOnProposal(tripId: string, proposalId: string, text: string): Promise<Proposal>;
   /** Approve (applies it) or reject a proposal (owner/editor). */
   decideProposal(tripId: string, proposalId: string, decision: "approve" | "reject"): Promise<Proposal>;
+
+  // --- Gmail auto-fill ---
+  /** Whether the signed-in user has connected Gmail (read-only). */
+  gmailStatus(): Promise<GmailStatus>;
+  /** Get the Google consent URL to connect Gmail; open it in a browser (native flow). */
+  gmailAuthUrl(): Promise<{ authorizationUrl: string }>;
+  /** Disconnect Gmail. */
+  gmailDisconnect(): Promise<void>;
+  /** Scan booking-confirmation emails against a plan; returns proposed updates to review. */
+  scanGmail(plan: TripPlan): Promise<GmailScanResult>;
+  /** Apply the reviewed proposals to a plan and return the updated plan. */
+  applyGmail(plan: TripPlan, proposals: BookingProposal[]): Promise<{ plan: TripPlan }>;
 }
 
 export const createApiClient = (options: ApiClientOptions): ApiClient => {
@@ -167,6 +182,13 @@ export const createApiClient = (options: ApiClientOptions): ApiClient => {
     commentOnProposal: (tripId, proposalId, text) =>
       request<Proposal>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/proposals/${encodeURIComponent(proposalId)}/comments`, { method: "POST", body: JSON.stringify({ text }) }),
     decideProposal: (tripId, proposalId, decision) =>
-      request<Proposal>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/proposals/${encodeURIComponent(proposalId)}/decide`, { method: "POST", body: JSON.stringify({ decision }) })
+      request<Proposal>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/proposals/${encodeURIComponent(proposalId)}/decide`, { method: "POST", body: JSON.stringify({ decision }) }),
+
+    gmailStatus: () => request<GmailStatus>("/api/gmail/status"),
+    gmailAuthUrl: () => request<{ authorizationUrl: string }>("/api/gmail/google/start?mode=native"),
+    gmailDisconnect: () => request<void>("/api/gmail/status", { method: "DELETE" }),
+    scanGmail: (plan) => request<GmailScanResult>("/api/gmail/scan", { method: "POST", body: JSON.stringify({ plan }) }),
+    applyGmail: (plan, proposals) =>
+      request<{ plan: TripPlan }>("/api/gmail/apply", { method: "POST", body: JSON.stringify({ plan, proposals }) })
   };
 };

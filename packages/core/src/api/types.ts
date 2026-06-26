@@ -1,4 +1,4 @@
-import type { MemberRole, TripPlan, TripRequest, TripRequestPatch } from "../schemas";
+import type { MemberRole, Money, TripPlan, TripRequest, TripRequestPatch } from "../schemas";
 import type { PlanDiff } from "../planDiff";
 
 /** Body for creating/updating a trip (`POST`/`PATCH /api/collaboration/trips`); pass a plan to save it. */
@@ -152,6 +152,34 @@ export interface CreateProposalInput {
   title?: string;
   message?: string;
   plan: TripPlan;
+}
+
+/** Gmail connection status (`GET /api/gmail/status`). */
+export interface GmailStatus {
+  connected: boolean;
+  googleEmail?: string;
+  updatedAt?: string;
+}
+
+/** A non-destructive update matched from a booking confirmation email, for the user to review. */
+export interface BookingProposal {
+  id: string;
+  bookingType: string;
+  bookingTitle: string;
+  targetKind: "stop" | "todo";
+  targetId: string;
+  targetLabel: string;
+  /** Human one-liners describing each change (price, times, confirmation). */
+  changes: string[];
+  updates: { money?: Money; startTime?: string; endTime?: string; dueDate?: string; note?: string };
+}
+
+/** Result of scanning the inbox against a plan (`POST /api/gmail/scan`). */
+export interface GmailScanResult {
+  scanned: number;
+  proposals: BookingProposal[];
+  unmatched: unknown[];
+  bookings?: unknown[];
 }
 
 export type PollKind = "place" | "date" | "budget" | "activity" | "custom";

@@ -252,9 +252,15 @@ phone. Built as runnable vertical slices so it can be verified on-device (Expo G
       Version/Proposal types (and `TripMember.preferences`). Tested. **Collaboration parity reached.**
 - [ ] **Workspace pages:** Overview, Activities, Commodities, Economy, Tasks, Routing, Versions,
       Management — port screen by screen.
+- [x] **Gmail auto-fill** (`GmailScreen`, from the trip's "Auto-fill from Gmail" button): connect
+      (read-only OAuth opened via expo-web-browser; new `?mode=native` JSON variant of the start
+      route), scan booking emails against the plan, review proposals (checkboxes), apply selected →
+      new plan (new pure `POST /api/gmail/apply`) → saved via `updateTrip`. Client gained
+      `gmailStatus`/`gmailAuthUrl`/`gmailDisconnect`/`scanGmail`/`applyGmail` + types. Tested.
+      *(Connect OAuth needs the user's Gmail credentials + on-device verification.)*
 - [ ] **Maps** (`react-native-maps`), **photos** (camera + media-library ports), **calendar**,
-      **gmail autofill**, **social feed/follow**, **weather** chips, **events/busyness**,
-      **notifications**. *(Collaboration done: members/polls/join/group-rebuild + prefs/proposals/versions.)*
+      **social feed/follow**, **weather** chips, **events/busyness**, **notifications**.
+      *(Done: collaboration, gmail auto-fill.)*
 - [ ] **navigation library** (decide: keep the minimal stack vs adopt expo-router/React
       Navigation) once the screen count grows.
 - [ ] Promote `@tripplanner/core` API client coverage as each feature is ported (it currently
