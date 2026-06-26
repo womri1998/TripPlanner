@@ -47,9 +47,14 @@ export const TripsScreen: React.FC = () => {
         </View>
       </View>
 
-      <TouchableOpacity style={styles.planButton} onPress={() => navigate({ name: "consult" })}>
-        <Text style={styles.planButtonText}>+ Plan a new trip</Text>
-      </TouchableOpacity>
+      <View style={styles.actionsRow}>
+        <TouchableOpacity style={styles.planButton} onPress={() => navigate({ name: "consult" })}>
+          <Text style={styles.planButtonText}>+ Plan a new trip</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.joinButton} onPress={() => navigate({ name: "joinTrip" })}>
+          <Text style={styles.joinButtonText}>Join</Text>
+        </TouchableOpacity>
+      </View>
 
       {trips === null && !error ? (
         <ActivityIndicator color={theme.accent} style={{ marginTop: 40 }} />
@@ -92,8 +97,11 @@ const styles = StyleSheet.create({
   subtitle: { color: theme.muted, fontSize: 14 },
   headerActions: { flexDirection: "row", gap: 16 },
   logout: { color: theme.accent, fontSize: 15, fontWeight: "600" },
-  planButton: { backgroundColor: theme.accent, marginHorizontal: 16, marginTop: 10, borderRadius: 12, paddingVertical: 13, alignItems: "center" },
+  actionsRow: { flexDirection: "row", gap: 10, marginHorizontal: 16, marginTop: 10 },
+  planButton: { flex: 1, backgroundColor: theme.accent, borderRadius: 12, paddingVertical: 13, alignItems: "center" },
   planButtonText: { color: "#fff", fontSize: 15, fontWeight: "700" },
+  joinButton: { backgroundColor: theme.card, borderColor: theme.border, borderWidth: 1, borderRadius: 12, paddingVertical: 13, paddingHorizontal: 18, alignItems: "center", justifyContent: "center" },
+  joinButtonText: { color: theme.text, fontSize: 15, fontWeight: "600" },
   center: { alignItems: "center", marginTop: 40, padding: 20 },
   error: { color: theme.danger, textAlign: "center", marginBottom: 12 },
   retry: { backgroundColor: theme.card, borderColor: theme.border, borderWidth: 1, borderRadius: 10, paddingHorizontal: 18, paddingVertical: 10 },

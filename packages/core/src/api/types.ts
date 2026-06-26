@@ -100,6 +100,39 @@ export interface TripMember {
   user?: Pick<PublicUser, "id" | "name" | "image">;
 }
 
+export type PollKind = "place" | "date" | "budget" | "activity" | "custom";
+export interface PollOption {
+  id: string;
+  label: string;
+}
+export interface PollVote {
+  userId: string;
+  optionIds: string[];
+  updatedAt: string;
+}
+/** A group decision poll on a trip. */
+export interface Poll {
+  id: string;
+  tripId: string;
+  question: string;
+  kind: PollKind;
+  multipleChoice: boolean;
+  status: "open" | "closed";
+  options: PollOption[];
+  votes: PollVote[];
+  createdBy: string;
+  createdAt: string;
+  closesAt?: string;
+}
+/** Body for creating a poll (`POST /api/collaboration/trips/{id}/polls`). */
+export interface CreatePollInput {
+  question: string;
+  kind?: PollKind;
+  multipleChoice?: boolean;
+  options: string[];
+  closesAt?: string;
+}
+
 /**
  * Full trip detail (`GET /api/collaboration/trips/{id}`). The `plan` is the canonical
  * {@link TripPlan} from the core schemas — that's what the day/activity screens render.
@@ -116,7 +149,7 @@ export interface TripDetail {
   /** The request the plan was generated from, when the trip has one. */
   request?: TripRequest;
   members: TripMember[];
-  polls: unknown[];
+  polls: Poll[];
   createdAt: string;
   updatedAt: string;
 }

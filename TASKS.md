@@ -235,17 +235,20 @@ phone. Built as runnable vertical slices so it can be verified on-device (Expo G
 - [x] **Regenerate (mobile, solo):** "↻ Rebuild" on the trip screen rebuilds the whole itinerary
       from the saved request — confirm dialog → `generatePlan(trip.request)` → `updateTrip` →
       overlay while it runs. Shown only when the trip has a stored `request` (vs refine's edit).
-- [ ] **GAP — group-aware regenerate on mobile (do not lose):** the mobile "↻ Rebuild" only does
-      the *solo* rebuild from the owner's own request. The **web** rebuilds from **all members'
-      merged preferences** via `getGroupPlanningRequest` + `POST /api/collaboration/trips/{id}/generate`
-      (union of interests/food/accessibility/must-see/exclusions, member notes as constraints,
-      travelers = member count). Mobile should call that collaboration endpoint (or expose the
-      group request) for shared trips. Land this when the mobile collaboration screens arrive.
+- [x] **GAP CLOSED — group-aware regenerate on mobile:** `TripCollaborationScreen`'s "Rebuild for
+      the group" calls `regenerateGroup` → `POST /api/collaboration/trips/{id}/generate`, which
+      merges all members' preferences (`getGroupPlanningRequest`) into a new itinerary. The solo
+      "↻ Rebuild" on the trip screen remains for personal trips.
+- [x] **Collaboration views (members/polls/invite):** `TripCollaborationScreen` (from the trip
+      "Group" button) — invite code, members + owner role-change, polls (vote/close/create), and
+      the group rebuild. `JoinTripScreen` (from Trips "Join") joins by invite code. Client gained
+      `joinTrip`/`changeMemberRole`/`createPoll`/`votePoll`/`closePoll`/`regenerateGroup` + Poll
+      types. Tested. *(Still TODO: per-trip member preference editing, proposals, versions.)*
 - [ ] **Workspace pages:** Overview, Activities, Commodities, Economy, Tasks, Routing, Versions,
       Management — port screen by screen.
 - [ ] **Maps** (`react-native-maps`), **photos** (camera + media-library ports), **calendar**,
-      **gmail autofill**, **social feed/follow**, **collaboration** (members/polls/proposals),
-      **weather** chips, **events/busyness**, **notifications**.
+      **gmail autofill**, **social feed/follow**, **collaboration** (per-trip prefs, proposals,
+      versions — members/polls done), **weather** chips, **events/busyness**, **notifications**.
 - [ ] **navigation library** (decide: keep the minimal stack vs adopt expo-router/React
       Navigation) once the screen count grows.
 - [ ] Promote `@tripplanner/core` API client coverage as each feature is ported (it currently

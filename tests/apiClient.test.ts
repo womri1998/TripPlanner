@@ -117,6 +117,30 @@ describe("core API client", () => {
     expect(JSON.parse(calls[1].body!).defaultPreferences.interests).toEqual(["food"]);
   });
 
+  it("hits the right collaboration endpoints (join, vote, role, group rebuild)", async () => {
+    const calls: { url: string; method: string; body?: string }[] = [];
+    const stub: Fetcher = async (url, init) => {
+      calls.push({ url, method: init?.method ?? "GET", body: init?.body });
+      return ok({ id: "x" });
+    };
+    const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });
+
+    await client.joinTrip("ABCD1234");
+    await client.votePoll("t1", "p1", ["o2"]);
+    await client.closePoll("t1", "p1");
+    await client.changeMemberRole("t1", "u2", "editor");
+    await client.regenerateGroup("t1");
+
+    expect(calls[0]).toMatchObject({ url: "http://x:3000/api/collaboration/trips/join", method: "POST" });
+    expect(JSON.parse(calls[0].body!)).toEqual({ inviteCode: "ABCD1234" });
+    expect(calls[1]).toMatchObject({ url: "http://x:3000/api/collaboration/trips/t1/polls/p1/vote", method: "POST" });
+    expect(JSON.parse(calls[1].body!)).toEqual({ optionIds: ["o2"] });
+    expect(calls[2]).toMatchObject({ url: "http://x:3000/api/collaboration/trips/t1/polls/p1/close", method: "POST" });
+    expect(calls[3]).toMatchObject({ url: "http://x:3000/api/collaboration/trips/t1/members/u2", method: "PATCH" });
+    expect(JSON.parse(calls[3].body!)).toEqual({ role: "editor" });
+    expect(calls[4]).toMatchObject({ url: "http://x:3000/api/collaboration/trips/t1/generate", method: "POST" });
+  });
+
   it("raises ApiError carrying the server status and code on failure", async () => {
     const stub: Fetcher = async () => fail(401, { error: "Authentication required.", code: "UNAUTHENTICATED" });
     const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });

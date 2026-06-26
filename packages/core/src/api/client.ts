@@ -1,6 +1,6 @@
-import type { ChatMessage, ConsultationResult, TripPlan, TripRequest, TripRequestPatch } from "../schemas";
+import type { ChatMessage, ConsultationResult, MemberRole, TripPlan, TripRequest, TripRequestPatch } from "../schemas";
 import type { Fetcher, HttpRequestInit } from "./http";
-import type { AuthResult, CreateTripInput, ProfilePatch, RefineInput, RefineResult, SessionInfo, TripDetail, TripSummary, UserProfile } from "./types";
+import type { AuthResult, CreatePollInput, CreateTripInput, Poll, ProfilePatch, RefineInput, RefineResult, SessionInfo, TripDetail, TripSummary, UserProfile } from "./types";
 
 /** A failed API call. `status` is the HTTP status; `code` is the server's `x-error-code` body field when present. */
 export class ApiError extends Error {
@@ -53,6 +53,20 @@ export interface ApiClient {
   refine(input: RefineInput): Promise<RefineResult>;
   /** Update a trip in place (e.g. save a refined `plan`); returns the updated trip. */
   updateTrip(tripId: string, input: CreateTripInput): Promise<TripDetail>;
+
+  // --- Collaboration ---
+  /** Join a shared trip by its invite code. */
+  joinTrip(inviteCode: string): Promise<TripDetail>;
+  /** Change a member's role (owner only). */
+  changeMemberRole(tripId: string, userId: string, role: MemberRole): Promise<TripDetail>;
+  /** Create a group poll (owner/editor). */
+  createPoll(tripId: string, input: CreatePollInput): Promise<Poll>;
+  /** Cast or replace this member's vote. */
+  votePoll(tripId: string, pollId: string, optionIds: string[]): Promise<Poll>;
+  /** Close a poll (owner/editor). */
+  closePoll(tripId: string, pollId: string): Promise<Poll>;
+  /** Rebuild the itinerary from the whole group's merged preferences (owner/editor). */
+  regenerateGroup(tripId: string): Promise<TripDetail>;
 }
 
 export const createApiClient = (options: ApiClientOptions): ApiClient => {
@@ -96,6 +110,19 @@ export const createApiClient = (options: ApiClientOptions): ApiClient => {
     refine: (input) =>
       request<RefineResult>("/api/trips/refine", { method: "POST", body: JSON.stringify(input) }),
     updateTrip: (tripId, input) =>
-      request<TripDetail>(`/api/collaboration/trips/${encodeURIComponent(tripId)}`, { method: "PATCH", body: JSON.stringify(input) })
+      request<TripDetail>(`/api/collaboration/trips/${encodeURIComponent(tripId)}`, { method: "PATCH", body: JSON.stringify(input) }),
+
+    joinTrip: (inviteCode) =>
+      request<TripDetail>("/api/collaboration/trips/join", { method: "POST", body: JSON.stringify({ inviteCode }) }),
+    changeMemberRole: (tripId, userId, role) =>
+      request<TripDetail>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/members/${encodeURIComponent(userId)}`, { method: "PATCH", body: JSON.stringify({ role }) }),
+    createPoll: (tripId, input) =>
+      request<Poll>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/polls`, { method: "POST", body: JSON.stringify(input) }),
+    votePoll: (tripId, pollId, optionIds) =>
+      request<Poll>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/polls/${encodeURIComponent(pollId)}/vote`, { method: "POST", body: JSON.stringify({ optionIds }) }),
+    closePoll: (tripId, pollId) =>
+      request<Poll>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/polls/${encodeURIComponent(pollId)}/close`, { method: "POST" }),
+    regenerateGroup: (tripId) =>
+      request<TripDetail>(`/api/collaboration/trips/${encodeURIComponent(tripId)}/generate`, { method: "POST" })
   };
 };

@@ -50,7 +50,7 @@ const DayCard: React.FC<{ day: ItineraryDay }> = ({ day }) => (
 );
 
 export const TripDetailScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
-  const { back } = useApp();
+  const { back, navigate } = useApp();
   const [trip, setTrip] = useState<TripDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -131,11 +131,16 @@ export const TripDetailScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
         <TouchableOpacity onPress={back} hitSlop={12}>
           <Text style={styles.back}>‹ Trips</Text>
         </TouchableOpacity>
-        {trip?.plan && trip.request ? (
-          <TouchableOpacity onPress={confirmRegenerate} hitSlop={12} disabled={regenerating || refining}>
-            <Text style={[styles.rebuild, (regenerating || refining) && styles.rebuildDisabled]}>↻ Rebuild</Text>
+        <View style={styles.headerActions}>
+          <TouchableOpacity onPress={() => navigate({ name: "collaboration", tripId })} hitSlop={12}>
+            <Text style={styles.rebuild}>Group</Text>
           </TouchableOpacity>
-        ) : null}
+          {trip?.plan && trip.request ? (
+            <TouchableOpacity onPress={confirmRegenerate} hitSlop={12} disabled={regenerating || refining}>
+              <Text style={[styles.rebuild, (regenerating || refining) && styles.rebuildDisabled]}>↻ Rebuild</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
       </View>
 
       {!trip && !error ? (
@@ -204,6 +209,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.bg },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
   back: { color: theme.accent, fontSize: 16, fontWeight: "600" },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: 18 },
   rebuild: { color: theme.accent, fontSize: 15, fontWeight: "600" },
   rebuildDisabled: { opacity: 0.5 },
   overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(11,16,32,0.86)", alignItems: "center", justifyContent: "center", gap: 14, padding: 24 },
