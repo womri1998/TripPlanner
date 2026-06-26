@@ -207,7 +207,15 @@ phone. Built as runnable vertical slices so it can be verified on-device (Expo G
       `@tripplanner/core` to source (no workspace); secure-store `AuthTokenPort`; login → trips
       list → trip detail (days + stops). Backend build + 219 tests green. On-device run is the
       user's step (Expo Go + LAN IP; see `apps/mobile/README.md`).
-- [ ] **Auth parity:** register, Google sign-in (mobile OAuth flow), profile.
+- [~] **Auth parity:** register + Google sign-in DONE; profile still to do.
+      - Register: `/api/auth/token` also registers when a `name` is supplied (shares register/login
+        rate limits); client `register`; LoginScreen has a sign-in/create-account toggle.
+      - Google (native): `signInWithGoogleIdToken` verifies an ID token via Google tokeninfo
+        (aud allowlist = `GOOGLE_OAUTH_CLIENT_ID` + `GOOGLE_OAUTH_NATIVE_CLIENT_IDS`), reusing the
+        web link/create logic; `POST /api/auth/google/native` issues a bearer token (tested).
+        Mobile `useGoogleSignIn` (expo-auth-session ID-token flow) → `loginWithGoogle`; button
+        hidden until `EXPO_PUBLIC_GOOGLE_*` is set. **Needs the user's Google client IDs + on-device
+        verification** (Web client works in Expo Go; native client IDs need a dev build).
 - [x] **Planning:** consult chat + generate + **refine** all DONE. Consult
       (`apps/mobile/src/screens/ConsultScreen.tsx`): chat fills the request, "Build" generates a
       verified plan, saves it as a trip, opens it. Refine (inline on `TripDetailScreen`): a
@@ -220,11 +228,15 @@ phone. Built as runnable vertical slices so it can be verified on-device (Expo G
       (derives only for older trips); web `TripWorkspaceProvider` does the same on save + load.
       Fully additive (request optional). Tested (`collaboration.test.ts`). Removes the refine
       preference-faithfulness caveat and sets up faithful regeneration.
-- [x] **Regenerate (mobile):** "↻ Rebuild" on the trip screen rebuilds the whole itinerary from
-      the saved request — confirm dialog → `generatePlan(trip.request)` → `updateTrip` → overlay
-      while it runs. Shown only when the trip has a stored `request` (vs refine's targeted edit).
-      *(Solo rebuild-from-my-brief; the web's group-aware `/collaboration/.../generate` — merging
-      member prefs — isn't on mobile yet.)*
+- [x] **Regenerate (mobile, solo):** "↻ Rebuild" on the trip screen rebuilds the whole itinerary
+      from the saved request — confirm dialog → `generatePlan(trip.request)` → `updateTrip` →
+      overlay while it runs. Shown only when the trip has a stored `request` (vs refine's edit).
+- [ ] **GAP — group-aware regenerate on mobile (do not lose):** the mobile "↻ Rebuild" only does
+      the *solo* rebuild from the owner's own request. The **web** rebuilds from **all members'
+      merged preferences** via `getGroupPlanningRequest` + `POST /api/collaboration/trips/{id}/generate`
+      (union of interests/food/accessibility/must-see/exclusions, member notes as constraints,
+      travelers = member count). Mobile should call that collaboration endpoint (or expose the
+      group request) for shared trips. Land this when the mobile collaboration screens arrive.
 - [ ] **Workspace pages:** Overview, Activities, Commodities, Economy, Tasks, Routing, Versions,
       Management — port screen by screen.
 - [ ] **Maps** (`react-native-maps`), **photos** (camera + media-library ports), **calendar**,

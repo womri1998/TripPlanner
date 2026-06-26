@@ -27,6 +27,10 @@ export interface ApiClientOptions {
 export interface ApiClient {
   /** Exchange credentials for a bearer token (`POST /api/auth/token`). */
   login(email: string, password: string): Promise<AuthResult>;
+  /** Create a local account and sign in, returning a bearer token (`POST /api/auth/token`). */
+  register(email: string, password: string, name: string): Promise<AuthResult>;
+  /** Exchange a Google ID token (native sign-in) for a bearer token (`POST /api/auth/google/native`). */
+  loginWithGoogle(idToken: string): Promise<AuthResult>;
   /** The current session for the stored token. */
   session(): Promise<SessionInfo>;
   /** Revoke the current token server-side. */
@@ -69,6 +73,10 @@ export const createApiClient = (options: ApiClientOptions): ApiClient => {
   return {
     login: (email, password) =>
       request<AuthResult>("/api/auth/token", { method: "POST", body: JSON.stringify({ email, password }) }),
+    register: (email, password, name) =>
+      request<AuthResult>("/api/auth/token", { method: "POST", body: JSON.stringify({ email, password, name }) }),
+    loginWithGoogle: (idToken) =>
+      request<AuthResult>("/api/auth/google/native", { method: "POST", body: JSON.stringify({ idToken }) }),
     session: () => request<SessionInfo>("/api/auth/session"),
     logout: () => request<void>("/api/auth/logout", { method: "POST" }),
     listTrips: () => request<TripSummary[]>("/api/collaboration/trips"),

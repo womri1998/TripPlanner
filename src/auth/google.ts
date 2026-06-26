@@ -64,6 +64,88 @@ export const createGoogleAuthorization = async (
   return `https://accounts.google.com/o/oauth2/v2/auth?${parameters.toString()}`;
 };
 
+/**
+ * Native Google sign-in (ADR-0003 §D5): verify an ID token obtained on-device (e.g. via
+ * expo-auth-session) and find/create/link the matching user — the login-mode equivalent of
+ * {@link consumeGoogleCallback}, but stateless (no stored OAuth state).
+ *
+ * The ID token's audience must be one of the configured client IDs: `GOOGLE_OAUTH_CLIENT_ID`
+ * plus any in `GOOGLE_OAUTH_NATIVE_CLIENT_IDS` (comma-separated — the iOS/Android/Web client
+ * IDs the mobile app authenticates with). Verification (signature, aud, iss, exp,
+ * email_verified) goes through Google's tokeninfo endpoint, mirroring the web flow.
+ */
+export const signInWithGoogleIdToken = async (idToken: string): Promise<UserRecord> => {
+  if (typeof idToken !== "string" || !idToken.trim()) {
+    throw Object.assign(new Error("A Google ID token is required."), { status: 400, code: "MISSING_ID_TOKEN" });
+  }
+  const audienceAllowlist = [
+    process.env.GOOGLE_OAUTH_CLIENT_ID,
+    ...(process.env.GOOGLE_OAUTH_NATIVE_CLIENT_IDS ?? "").split(",").map((value) => value.trim())
+  ].filter(Boolean) as string[];
+  if (!audienceAllowlist.length) {
+    throw Object.assign(new Error("Google OAuth is not configured."), { status: 503, code: "GOOGLE_OAUTH_NOT_CONFIGURED" });
+  }
+
+  const identityResponse = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`, { cache: "no-store" });
+  const identity = await identityResponse.json() as GoogleIdentity;
+  const verificationFailure = !identityResponse.ok
+    ? "tokeninfo_request_failed"
+    : !identity.sub || !identity.email
+      ? "incomplete_identity"
+      : identity.email_verified !== "true"
+        ? "email_unverified"
+        : !audienceAllowlist.includes(identity.aud ?? "")
+          ? "audience_mismatch"
+          : !(identity.iss === "accounts.google.com" || identity.iss === "https://accounts.google.com")
+            ? "issuer_mismatch"
+            : Number(identity.exp) * 1000 <= Date.now()
+              ? "token_expired"
+              : undefined;
+  if (verificationFailure) {
+    throw Object.assign(new Error("Google identity verification failed."), {
+      status: 401,
+      code: "INVALID_GOOGLE_IDENTITY",
+      reason: verificationFailure,
+      logMessage: `Native Google sign-in verification failed: ${verificationFailure}.`,
+      logContext: { reason: verificationFailure }
+    });
+  }
+
+  const email = identity.email!.toLowerCase();
+  return updateStore((database) => {
+    const now = new Date().toISOString();
+    // Login semantics: match by Google subject first, then by email (links an existing local account).
+    const target = database.users.find((candidate) => candidate.googleSub === identity.sub)
+      ?? database.users.find((candidate) => candidate.email === email);
+    if (!target) {
+      const created: UserRecord = {
+        id: randomUUID(),
+        email,
+        name: identity.name ?? email.split("@")[0],
+        image: identity.picture,
+        googleSub: identity.sub,
+        googleEmail: email,
+        createdAt: now,
+        updatedAt: now
+      };
+      database.users.push(created);
+      database.profiles.push(profileSchema.parse({
+        userId: created.id,
+        displayName: created.name,
+        avatarUrl: created.image,
+        defaultPreferences: { interests: [], foodPreferences: [], accessibilityNeeds: [], mustSee: [], exclusions: [] }
+      }));
+      return created;
+    }
+    target.googleSub = identity.sub;
+    target.googleEmail = email;
+    target.image ??= identity.picture;
+    target.name ||= identity.name ?? email.split("@")[0];
+    target.updatedAt = now;
+    return target;
+  });
+};
+
 export const consumeGoogleCallback = async (
   state: string,
   code: string

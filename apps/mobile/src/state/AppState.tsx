@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import type { PublicUser } from "@tripplanner/core/api";
+import type { AuthResult, PublicUser } from "@tripplanner/core/api";
 import { api } from "../api";
 import { secureTokenStore } from "../auth/tokenStore";
 
@@ -16,6 +16,8 @@ interface AppState {
   /** Replace the whole stack (e.g. jump to a freshly built trip and drop the chat). */
   reset(routes: Route[]): void;
   login(email: string, password: string): Promise<void>;
+  register(email: string, password: string, name: string): Promise<void>;
+  loginWithGoogle(idToken: string): Promise<void>;
   logout(): Promise<void>;
 }
 
@@ -47,12 +49,24 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const { user: signedIn, token } = await api.login(email, password);
-    await secureTokenStore.set(token);
+  // Shared post-auth setup for every sign-in path: store the token, reset to Trips, set the user.
+  const completeAuth = useCallback(async (result: AuthResult) => {
+    await secureTokenStore.set(result.token);
     setStack([{ name: "trips" }]);
-    setUser(signedIn);
+    setUser(result.user);
   }, []);
+
+  const login = useCallback(async (email: string, password: string) => {
+    await completeAuth(await api.login(email, password));
+  }, [completeAuth]);
+
+  const register = useCallback(async (email: string, password: string, name: string) => {
+    await completeAuth(await api.register(email, password, name));
+  }, [completeAuth]);
+
+  const loginWithGoogle = useCallback(async (idToken: string) => {
+    await completeAuth(await api.loginWithGoogle(idToken));
+  }, [completeAuth]);
 
   const logout = useCallback(async () => {
     try {
@@ -70,8 +84,8 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const reset = useCallback((routes: Route[]) => setStack(routes.length ? routes : [{ name: "trips" }]), []);
 
   const value = useMemo<AppState>(
-    () => ({ user, route: stack[stack.length - 1], canGoBack: stack.length > 1, navigate, back, reset, login, logout }),
-    [user, stack, navigate, back, reset, login, logout]
+    () => ({ user, route: stack[stack.length - 1], canGoBack: stack.length > 1, navigate, back, reset, login, register, loginWithGoogle, logout }),
+    [user, stack, navigate, back, reset, login, register, loginWithGoogle, logout]
   );
 
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
