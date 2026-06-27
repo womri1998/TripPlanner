@@ -269,9 +269,14 @@ phone. Built as runnable vertical slices so it can be verified on-device (Expo G
       `createTrip`), `UserProfileScreen` (bio/follow stats + their public trips). Client gained
       `getFeed`/`getPublicProfile`/`getPublicTrip`/`followUser`/`unfollowUser` + Feed/Social types.
       No backend changes — the social routes were already bearer-callable. Tested.
+- [x] **Events + busyness:** `EventsScreen` (from Feed) searches events near a place (`getEvents` →
+      `/api/events`) with "Plan a trip around this" → seeds `ConsultScreen` (new `seed` on the consult
+      route). **Busyness** chips on trip-detail stops, computed on-device from the pure core
+      `typicalBusyness` + `inferActivityType` (no backend) — a clean demo of using core domain (not
+      just the API) on mobile. Client gained `getEvents` + Event types. Tested.
 - [ ] **Maps** (`react-native-maps`), **photos** (camera + media-library ports),
-      **weather** chips, **events/busyness**, **notifications**.
-      *(Done: collaboration, gmail auto-fill, calendar sync, social.)*
+      **weather** chips, **notifications**.
+      *(Done: collaboration, gmail auto-fill, calendar sync, social, events/busyness.)*
 - [ ] **navigation library** (decide: keep the minimal stack vs adopt expo-router/React
       Navigation) once the screen count grows.
 - [ ] Promote `@tripplanner/core` API client coverage as each feature is ported (it currently

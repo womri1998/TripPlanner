@@ -25,9 +25,10 @@ import { theme } from "../ui/theme";
 const GREETING =
   "Tell me what would make this trip yours — pace, who's coming, what you love, and where (or leave the destination open and I'll suggest options).";
 
-const initialRequest = (): TripRequest =>
+const initialRequest = (seed?: { destination?: string; startDate?: string }): TripRequest =>
   tripRequestSchema.parse({
-    destination: "",
+    destination: seed?.destination ?? "",
+    startDate: seed?.startDate,
     numberOfDays: 3,
     travelers: 2,
     pace: "balanced",
@@ -72,12 +73,12 @@ const summarizePatch = (patch: TripRequestPatch): string[] =>
     .filter((key) => FIELD_LABELS[key] && hasValue(patch[key]))
     .map((key) => FIELD_LABELS[key] as string);
 
-export const ConsultScreen: React.FC = () => {
+export const ConsultScreen: React.FC<{ seed?: { destination?: string; startDate?: string } }> = ({ seed }) => {
   const { back, reset } = useApp();
   const scrollRef = useRef<ScrollView>(null);
 
   const [messages, setMessages] = useState<ChatMessage[]>([{ role: "assistant", content: GREETING }]);
-  const [request, setRequest] = useState<TripRequest>(initialRequest);
+  const [request, setRequest] = useState<TripRequest>(() => initialRequest(seed));
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState<"consult" | "generate" | null>(null);
   const [readiness, setReadiness] = useState<ConsultationResult["readiness"] | null>(null);

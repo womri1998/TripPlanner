@@ -13,28 +13,37 @@ import {
 } from "react-native";
 import { ApiError, type TripDetail } from "@tripplanner/core/api";
 import { type ItineraryDay, type Stop, tripRequestSchema } from "@tripplanner/core/schemas";
+import { typicalBusyness, type BusynessLevel } from "@tripplanner/core/busyness";
+import { inferActivityType } from "@tripplanner/core/activityTypes";
 import { api } from "../api";
 import { useApp } from "../state/AppState";
 import { theme } from "../ui/theme";
 
 const timeLabel = (stop: Stop): string => (stop.startTime ? stop.startTime + (stop.endTime ? `–${stop.endTime}` : "") : "");
 
-const StopRow: React.FC<{ stop: Stop; index: number }> = ({ stop, index }) => (
-  <View style={styles.stop}>
-    <View style={styles.stopIndex}>
-      <Text style={styles.stopIndexText}>{index + 1}</Text>
-    </View>
-    <View style={{ flex: 1 }}>
-      <Text style={styles.stopName}>{stop.name}</Text>
-      {stop.category ? <Text style={styles.stopMeta}>{stop.category}</Text> : null}
-      {stop.description ? <Text style={styles.stopDesc}>{stop.description}</Text> : null}
-      <View style={styles.stopFooter}>
-        {timeLabel(stop) ? <Text style={styles.stopTime}>{timeLabel(stop)}</Text> : null}
-        {typeof stop.rating === "number" ? <Text style={styles.stopRating}>★ {stop.rating.toFixed(1)}</Text> : null}
+const BUSY_COLOR: Record<BusynessLevel, string> = { quiet: "#5bd6a0", steady: theme.muted, busy: "#ffb454", packed: theme.danger };
+
+const StopRow: React.FC<{ stop: Stop; index: number }> = ({ stop, index }) => {
+  // Typical-busyness is a pure core model (no Google live data) — computed on-device.
+  const busy = typicalBusyness(stop.activityType ?? inferActivityType(stop.category, stop.name), stop.startTime);
+  return (
+    <View style={styles.stop}>
+      <View style={styles.stopIndex}>
+        <Text style={styles.stopIndexText}>{index + 1}</Text>
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.stopName}>{stop.name}</Text>
+        {stop.category ? <Text style={styles.stopMeta}>{stop.category}</Text> : null}
+        {stop.description ? <Text style={styles.stopDesc}>{stop.description}</Text> : null}
+        <View style={styles.stopFooter}>
+          {timeLabel(stop) ? <Text style={styles.stopTime}>{timeLabel(stop)}</Text> : null}
+          {typeof stop.rating === "number" ? <Text style={styles.stopRating}>★ {stop.rating.toFixed(1)}</Text> : null}
+          {busy ? <Text style={[styles.busy, { color: BUSY_COLOR[busy.level] }]}>{busy.label}</Text> : null}
+        </View>
       </View>
     </View>
-  </View>
-);
+  );
+};
 
 const DayCard: React.FC<{ day: ItineraryDay }> = ({ day }) => (
   <View style={styles.dayCard}>
@@ -248,6 +257,7 @@ const styles = StyleSheet.create({
   stopFooter: { flexDirection: "row", gap: 12, marginTop: 6 },
   stopTime: { color: theme.muted, fontSize: 12 },
   stopRating: { color: "#ffd166", fontSize: 12 },
+  busy: { fontSize: 12, fontWeight: "600" },
   refineBar: { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth, padding: 12, gap: 6 },
   refineErrorText: { color: theme.danger, fontSize: 13 },
   refiningText: { color: theme.muted, fontSize: 13 },

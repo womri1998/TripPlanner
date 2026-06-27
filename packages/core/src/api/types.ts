@@ -250,6 +250,47 @@ export interface PublicProfile {
   trips: FeedTrip[];
 }
 
+export type EventCategory = "concert" | "festival" | "performing_arts" | "sports" | "holiday" | "expo" | "community" | "other";
+
+/** A "thing happening" to plan a trip around (`GET /api/events`); `fit`/`score` are the server ranking. */
+export interface EventItem {
+  id: string;
+  source: string;
+  title: string;
+  category: EventCategory;
+  start: string;
+  end?: string;
+  venueName?: string;
+  city?: string;
+  countryCode?: string;
+  coordinates?: { lat: number; lng: number };
+  url?: string;
+  imageUrl?: string;
+  popularity: number;
+  popularityEstimated: boolean;
+  keywords: string[];
+  fit?: number;
+  score?: number;
+}
+
+export interface EventsResponse {
+  events: EventItem[];
+  providerName: string;
+  countryCode?: string;
+  interestsUsed: string[];
+  generatedAt: string;
+}
+
+export interface EventsQuery {
+  /** City / destination free text. */
+  near?: string;
+  /** ISO date yyyy-mm-dd. */
+  start?: string;
+  end?: string;
+  categories?: EventCategory[];
+  limit?: number;
+}
+
 /** A public trip with its full plan, for viewing/cloning (`GET /api/social/trips/{id}`). */
 export interface PublicTripResponse {
   trip: {

@@ -16,6 +16,7 @@ import { CalendarScreen } from "./src/screens/CalendarScreen";
 import { FeedScreen } from "./src/screens/FeedScreen";
 import { PublicTripScreen } from "./src/screens/PublicTripScreen";
 import { UserProfileScreen } from "./src/screens/UserProfileScreen";
+import { EventsScreen } from "./src/screens/EventsScreen";
 import { theme } from "./src/ui/theme";
 
 const Router: React.FC = () => {
@@ -31,7 +32,8 @@ const Router: React.FC = () => {
   }
 
   if (user === null) return <LoginScreen />;
-  if (route.name === "consult") return <ConsultScreen />;
+  if (route.name === "consult") return <ConsultScreen seed={route.seed} />;
+  if (route.name === "events") return <EventsScreen />;
   if (route.name === "profile") return <ProfileScreen />;
   if (route.name === "joinTrip") return <JoinTripScreen />;
   if (route.name === "collaboration") return <TripCollaborationScreen tripId={route.tripId} />;

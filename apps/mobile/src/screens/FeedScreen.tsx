@@ -54,6 +54,10 @@ export const FeedScreen: React.FC = () => {
           contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.accent} />}
         >
+          <TouchableOpacity style={styles.eventsButton} onPress={() => navigate({ name: "events" })}>
+            <Text style={styles.eventsButtonText}>🎟  Find events to plan a trip around</Text>
+          </TouchableOpacity>
+
           {feed && feed.following.length > 0 ? (
             <>
               <Text style={styles.section}>From people you follow</Text>
@@ -92,6 +96,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 },
   back: { color: theme.accent, fontSize: 16, fontWeight: "600" },
   title: { color: theme.text, fontSize: 20, fontWeight: "700" },
+  eventsButton: { backgroundColor: theme.card, borderColor: theme.border, borderWidth: 1, borderRadius: theme.radius, paddingVertical: 13, alignItems: "center", marginBottom: 18 },
+  eventsButtonText: { color: theme.accent, fontSize: 14, fontWeight: "600" },
   section: { color: theme.text, fontSize: 16, fontWeight: "700", marginBottom: 10, marginTop: 6 },
   empty: { color: theme.muted, fontSize: 14, textAlign: "center", marginVertical: 20 },
   center: { alignItems: "center", marginTop: 40, padding: 20 },

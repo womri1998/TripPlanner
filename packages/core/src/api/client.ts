@@ -6,6 +6,8 @@ import type {
   CalendarStatus,
   CalendarSyncResult,
   CreatePollInput,
+  EventsQuery,
+  EventsResponse,
   FeedResponse,
   FollowStats,
   PublicProfile,
@@ -143,6 +145,9 @@ export interface ApiClient {
   followUser(userId: string): Promise<FollowStats>;
   /** Unfollow a traveler; returns updated follow stats. */
   unfollowUser(userId: string): Promise<FollowStats>;
+
+  /** Events (Ticketmaster + holidays) near a place, ranked by popularity × your interests. */
+  getEvents(query?: EventsQuery): Promise<EventsResponse>;
 }
 
 export const createApiClient = (options: ApiClientOptions): ApiClient => {
@@ -232,6 +237,16 @@ export const createApiClient = (options: ApiClientOptions): ApiClient => {
     getPublicProfile: (userId) => request<PublicProfile>(`/api/social/users/${encodeURIComponent(userId)}`),
     getPublicTrip: (tripId) => request<PublicTripResponse>(`/api/social/trips/${encodeURIComponent(tripId)}`),
     followUser: (userId) => request<FollowStats>("/api/social/follow", { method: "POST", body: JSON.stringify({ userId }) }),
-    unfollowUser: (userId) => request<FollowStats>("/api/social/follow", { method: "DELETE", body: JSON.stringify({ userId }) })
+    unfollowUser: (userId) => request<FollowStats>("/api/social/follow", { method: "DELETE", body: JSON.stringify({ userId }) }),
+
+    getEvents: (query = {}) => {
+      const parts: string[] = [];
+      if (query.near) parts.push(`near=${encodeURIComponent(query.near)}`);
+      if (query.start) parts.push(`start=${encodeURIComponent(query.start)}`);
+      if (query.end) parts.push(`end=${encodeURIComponent(query.end)}`);
+      if (query.categories?.length) parts.push(`categories=${encodeURIComponent(query.categories.join(","))}`);
+      if (query.limit) parts.push(`limit=${query.limit}`);
+      return request<EventsResponse>(`/api/events${parts.length ? `?${parts.join("&")}` : ""}`);
+    }
   };
 };

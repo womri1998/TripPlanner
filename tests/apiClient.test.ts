@@ -234,6 +234,18 @@ describe("core API client", () => {
     expect(calls[4]).toMatchObject({ url: "http://x:3000/api/social/follow", method: "DELETE" });
   });
 
+  it("builds the events query string", async () => {
+    let url = "";
+    const stub: Fetcher = async (u) => { url = u; return ok({ events: [] }); };
+    const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });
+
+    await client.getEvents({ near: "Tokyo", start: "2026-07-01", limit: 20 });
+    expect(url).toBe("http://x:3000/api/events?near=Tokyo&start=2026-07-01&limit=20");
+
+    await client.getEvents();
+    expect(url).toBe("http://x:3000/api/events");
+  });
+
   it("raises ApiError carrying the server status and code on failure", async () => {
     const stub: Fetcher = async () => fail(401, { error: "Authentication required.", code: "UNAUTHENTICATED" });
     const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });
