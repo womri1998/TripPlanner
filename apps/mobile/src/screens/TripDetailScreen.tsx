@@ -201,6 +201,11 @@ export const TripDetailScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
           <Text style={styles.back}>‹ Trips</Text>
         </TouchableOpacity>
         <View style={styles.headerActions}>
+          {trip?.plan ? (
+            <TouchableOpacity onPress={() => navigate({ name: "map", tripId })} hitSlop={12}>
+              <Text style={styles.rebuild}>Map</Text>
+            </TouchableOpacity>
+          ) : null}
           <TouchableOpacity onPress={() => navigate({ name: "collaboration", tripId })} hitSlop={12}>
             <Text style={styles.rebuild}>Group</Text>
           </TouchableOpacity>

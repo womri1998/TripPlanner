@@ -18,6 +18,7 @@ import { PublicTripScreen } from "./src/screens/PublicTripScreen";
 import { UserProfileScreen } from "./src/screens/UserProfileScreen";
 import { EventsScreen } from "./src/screens/EventsScreen";
 import { NotificationsScreen } from "./src/screens/NotificationsScreen";
+import { MapScreen } from "./src/screens/MapScreen";
 import { theme } from "./src/ui/theme";
 
 const Router: React.FC = () => {
@@ -47,6 +48,7 @@ const Router: React.FC = () => {
   if (route.name === "publicTrip") return <PublicTripScreen tripId={route.tripId} />;
   if (route.name === "userProfile") return <UserProfileScreen userId={route.userId} />;
   if (route.name === "notifications") return <NotificationsScreen />;
+  if (route.name === "map") return <MapScreen tripId={route.tripId} />;
   if (route.name === "tripDetail") return <TripDetailScreen tripId={route.tripId} />;
   return <TripsScreen />;
 };

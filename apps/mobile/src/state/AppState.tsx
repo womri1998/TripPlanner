@@ -7,6 +7,7 @@ import { secureTokenStore } from "../auth/tokenStore";
 export type Route =
   | { name: "trips" }
   | { name: "tripDetail"; tripId: string }
+  | { name: "map"; tripId: string }
   | { name: "consult"; seed?: { destination?: string; startDate?: string } }
   | { name: "events" }
   | { name: "profile" }

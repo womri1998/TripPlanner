@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { haversineMeters, nearestPointMeters } from "@tripplanner/core/geo";
+import { decodePolyline, haversineMeters, nearestPointMeters } from "@tripplanner/core/geo";
+
+describe("decodePolyline", () => {
+  it("decodes the canonical Google example", () => {
+    const points = decodePolyline("_p~iF~ps|U_ulLnnqC_mqNvxq`@");
+    expect(points).toHaveLength(3);
+    expect(points[0].lat).toBeCloseTo(38.5, 4);
+    expect(points[0].lng).toBeCloseTo(-120.2, 4);
+    expect(points[2].lat).toBeCloseTo(43.252, 3);
+    expect(points[2].lng).toBeCloseTo(-126.453, 3);
+  });
+  it("returns an empty array for empty input", () => {
+    expect(decodePolyline("")).toEqual([]);
+  });
+});
 
 describe("haversineMeters", () => {
   it("is zero for the same point", () => {
