@@ -35,6 +35,42 @@ match. **Value:** 5/5 · **Complexity:** 4/5
 Done when a user can see exactly which parts of a plan are verified/estimated/user-entered/needs-
 review and repair the weak points from one place.
 
+## T-043 — Group-composition-aware planning & subgroup divergence
+
+**P1 · effort: L · owner: agent · status: todo**
+
+Group-aware planning today merges members' individual preferences into one flat plan. This extends
+it to reason about the *shape* of the group and to let an itinerary intelligently **split and
+reconverge** when that genuinely improves it — a core differentiator generic planners can't match.
+
+- [ ] Capture/derive group composition: solo, couple, family (with children + ages), friends, and
+      **mixed groups with subgroups** (e.g. two couples, or two families travelling together).
+- [ ] Bias recommendations by composition: couples → room for romantic dinners/evenings; families →
+      kid-friendly attractions, nap/meal timing, stroller/accessibility, shorter legs; friends →
+      nightlife/social; mixed → shared anchors + subgroup-specific moments.
+- [ ] Model **subgroups** as first-class: a member belongs to a subgroup; the planner may schedule
+      parallel tracks for part of a day (e.g. two couples diverge for separate romantic dinners) and
+      **reconverge** for shared anchors — only when it raises the plan's fit/satisfaction vs the
+      added logistics cost.
+- [ ] Extend the constraint engine + routing to handle parallel tracks (each subgroup's route,
+      timing, budget) and reconvergence points without false overnight/gap warnings.
+- [ ] Surface divergence as a reviewable proposal ("Day 2 evening: couples split — why"), never a
+      silent split; respect the per-member/per-subgroup preferences already stored.
+- [ ] Apply the same logic to local/everyday plans ([travel-features.md](travel-features.md) T-042)
+      — a couple's date night vs a family day out.
+- [ ] Tests: composition detection, preference biasing per type, subgroup parallel scheduling,
+      reconvergence, and "diverge only when it improves the plan."
+
+| Decision | Option A | Option B | Recommendation |
+|---|---|---|---|
+| Composition input | Ask explicitly at creation | Infer from members | Ask (couple/family/friends/mixed selector) + per-trip override; inference is unreliable. |
+| Subgroup divergence | Always one shared plan | Allow parallel tracks + reconverge | Allow, but propose-and-review and only when it raises the plan's score. |
+| Default posture | Maximize togetherness | Optimize per-subgroup | Default together; diverge only where it clearly helps (e.g. evenings). |
+
+Done when the planner adapts to couple/family/friends/mixed composition, and a group with subgroups
+gets an itinerary that shares anchors but lets subgroups diverge and reconverge when it improves the
+trip — all reviewable.
+
 ## T-021 — External AI connector / assistant distribution
 
 **P3 · effort: M · owner: agent · status: todo**

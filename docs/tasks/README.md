@@ -34,13 +34,14 @@ epic files.
 
 | Epic | Theme | Open IDs | Focus |
 |---|---|---|---|
-| [strategy.md](strategy.md) | Vision, positioning, competitive lens | T-037, OQ-2 | P1 |
+| [strategy.md](strategy.md) | Vision, positioning, competitive lens, the saved-intent wedge | T-037, OQ-2, OQ-6 | P1 |
+| [intent-ingestion.md](intent-ingestion.md) | **The wedge:** saved content → verified plans | T-038–T-041 | P1 |
 | [foundations.md](foundations.md) | Preserve the work, env/keys setup | T-001, T-002 | **P0** |
 | [testing.md](testing.md) | Acceptance & regression coverage | T-003–T-006 | P1 |
 | [infrastructure.md](infrastructure.md) | Storage, deploy, CI, observability | T-007, T-008 | P2 |
 | [platform.md](platform.md) | Cross-platform core, mobile, in-car/nav, release | T-009–T-011, T-029 | P2–P3 |
-| [travel-features.md](travel-features.md) | Traveler-facing feature gaps | T-012–T-020 | P1–P2 |
-| [ai-planning.md](ai-planning.md) | Verified-AI edge, connector, safe LLM | T-021, T-023, OQ-1, OQ-3 | P1 |
+| [travel-features.md](travel-features.md) | Traveler-facing feature gaps + local/everyday plans | T-012–T-020, T-042 | P1–P2 |
+| [ai-planning.md](ai-planning.md) | Verified-AI edge, group composition, connector, safe LLM | T-021, T-023, T-043, OQ-1, OQ-3 | P1 |
 | [monetization.md](monetization.md) | Pricing, tiers, booking/deals | T-022, T-024 | P2 |
 | [safety-content.md](safety-content.md) | Content moderation, anti-discrimination, traveler safety | T-025, T-031 | P1 |
 | [security.md](security.md) | Auth, tokens, audit follow-ups | T-028 | P1 |

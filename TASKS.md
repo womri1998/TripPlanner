@@ -19,14 +19,15 @@ cross-references survive. See the conventions in the index.
 
 | Epic file | Tasks |
 |---|---|
-| [strategy.md](docs/tasks/strategy.md) | T-037, OQ-2 (+ competitive lens) |
+| [strategy.md](docs/tasks/strategy.md) | T-037, OQ-2, OQ-6 (+ competitive lens, saved-intent wedge) |
+| [intent-ingestion.md](docs/tasks/intent-ingestion.md) | T-038–T-041 |
 | [growth.md](docs/tasks/growth.md) | T-032–T-036 |
 | [foundations.md](docs/tasks/foundations.md) | T-001, T-002 (+ API-keys reference) |
 | [testing.md](docs/tasks/testing.md) | T-003–T-006 |
 | [infrastructure.md](docs/tasks/infrastructure.md) | T-007, T-008 |
 | [platform.md](docs/tasks/platform.md) | T-009, T-010, T-011, T-029 |
-| [travel-features.md](docs/tasks/travel-features.md) | T-012–T-020 |
-| [ai-planning.md](docs/tasks/ai-planning.md) | T-021, T-023, OQ-1, OQ-3 |
+| [travel-features.md](docs/tasks/travel-features.md) | T-012–T-020, T-042 |
+| [ai-planning.md](docs/tasks/ai-planning.md) | T-021, T-023, T-043, OQ-1, OQ-3 |
 | [monetization.md](docs/tasks/monetization.md) | T-022, T-024 |
 | [safety-content.md](docs/tasks/safety-content.md) | T-025, T-031 |
 | [security.md](docs/tasks/security.md) | T-028 |

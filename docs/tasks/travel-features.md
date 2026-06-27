@@ -224,3 +224,28 @@ auto-labeling depth). Web has local upload/auto-label scaffolding; the rest is n
 
 Done when a native user can bulk-import trip photos and most attach correctly to the right
 activity/day, with clear review for uncertain matches.
+
+## T-042 — Everyday & local "real-world plans" (weekly-use retention)
+
+**P1 · effort: M · owner: agent · status: todo** — promoted from OQ-6; the weekly-use retention play.
+
+Expand the output from *trips* to *real-world plans* that don't require travel: **date night, food
+crawl, weekend plan, a day out.** Same stack — places, routes, constraints, verification,
+group-awareness — without a multi-day/destination assumption. Strategic goal: turn a
+few-times-a-year travel app into a **weekly-use local app** (the primary retention lever), and the
+natural landing surface for saved-intent captures ([intent-ingestion.md](intent-ingestion.md): a
+saved restaurant reel → a date-night plan tonight).
+
+- [ ] Generalize the plan/request model so a "plan" can be a single local outing (one evening/day,
+      no lodging/flights) — not only a multi-day trip. Keep trips as a superset.
+- [ ] Add quick-start plan types: date night, food crawl, day out, weekend — each seeding sensible
+      defaults (duration, pace, time-of-day, party).
+- [ ] Reuse verification + routing + cost estimates; suppress trip-only concepts (overnight, lodging,
+      inter-city transport) for single-outing plans.
+- [ ] Make it composition-aware ([ai-planning.md](ai-planning.md) T-043): a couple's date night vs a
+      family day out differ.
+- [ ] Entry points from Discover, the saved-intent inbox (T-038), and "near me now."
+- [ ] Tests for single-outing generation, trip-only-field suppression, and local (no-travel) plans.
+
+Done when a user can generate a verified local outing (date night, food crawl, day out) in a few
+taps, reusing the planning engine, and come back to do it weekly.
