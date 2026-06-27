@@ -10,6 +10,7 @@ export const TripsScreen: React.FC = () => {
   const [trips, setTrips] = useState<TripSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [unread, setUnread] = useState(0);
 
   const load = useCallback(async () => {
     setError(null);
@@ -18,6 +19,8 @@ export const TripsScreen: React.FC = () => {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load trips.");
     }
+    // Notifications badge — best effort, never blocks the trips list.
+    void api.getNotifications().then((list) => setUnread(list.filter((n) => !n.readAt).length)).catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -38,6 +41,9 @@ export const TripsScreen: React.FC = () => {
           {user ? <Text style={styles.subtitle}>{user.name}</Text> : null}
         </View>
         <View style={styles.headerActions}>
+          <TouchableOpacity onPress={() => navigate({ name: "notifications" })}>
+            <Text style={styles.logout}>🔔{unread > 0 ? ` ${unread > 9 ? "9+" : unread}` : ""}</Text>
+          </TouchableOpacity>
           <TouchableOpacity onPress={() => navigate({ name: "feed" })}>
             <Text style={styles.logout}>Feed</Text>
           </TouchableOpacity>

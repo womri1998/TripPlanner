@@ -262,6 +262,24 @@ describe("core API client", () => {
     expect(JSON.parse(calls[1].body!).dayNumber).toBe(2);
   });
 
+  it("hits the right notifications endpoints (list, mark read all / by id)", async () => {
+    const calls: { url: string; method: string; body?: string }[] = [];
+    const stub: Fetcher = async (url, init) => {
+      calls.push({ url, method: init?.method ?? "GET", body: init?.body });
+      return ok({ updated: 0 });
+    };
+    const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });
+
+    await client.getNotifications();
+    await client.markNotificationsRead();
+    await client.markNotificationsRead(["n1", "n2"]);
+
+    expect(calls[0]).toMatchObject({ url: "http://x:3000/api/notifications", method: "GET" });
+    expect(calls[1]).toMatchObject({ url: "http://x:3000/api/notifications/read", method: "POST" });
+    expect(JSON.parse(calls[1].body!)).toEqual({});
+    expect(JSON.parse(calls[2].body!)).toEqual({ ids: ["n1", "n2"] });
+  });
+
   it("raises ApiError carrying the server status and code on failure", async () => {
     const stub: Fetcher = async () => fail(401, { error: "Authentication required.", code: "UNAUTHENTICATED" });
     const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });

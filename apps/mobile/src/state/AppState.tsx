@@ -19,7 +19,8 @@ export type Route =
   | { name: "calendar"; tripId: string }
   | { name: "feed" }
   | { name: "publicTrip"; tripId: string }
-  | { name: "userProfile"; userId: string };
+  | { name: "userProfile"; userId: string }
+  | { name: "notifications" };
 
 interface AppState {
   /** undefined while restoring the session on launch; null when signed out. */

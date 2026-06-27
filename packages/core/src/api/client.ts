@@ -10,6 +10,7 @@ import type {
   EventsResponse,
   FeedResponse,
   FollowStats,
+  Notification,
   PublicProfile,
   PublicTripResponse,
   WeatherRefreshResult,
@@ -155,6 +156,12 @@ export interface ApiClient {
   refreshWeather(tripId: string): Promise<WeatherRefreshResult>;
   /** Swap a rainy day's outdoor activities for weather-resilient ones; returns the new plan. */
   rainProofDay(plan: TripPlan, dayNumber: number): Promise<TripPlan>;
+
+  // --- Notifications ---
+  /** The signed-in user's in-app notifications, most recent first. */
+  getNotifications(): Promise<Notification[]>;
+  /** Mark notifications read — pass ids, or omit to mark all read. */
+  markNotificationsRead(ids?: string[]): Promise<{ updated: number }>;
 }
 
 export const createApiClient = (options: ApiClientOptions): ApiClient => {
@@ -259,6 +266,10 @@ export const createApiClient = (options: ApiClientOptions): ApiClient => {
     refreshWeather: (tripId) =>
       request<WeatherRefreshResult>(`/api/trips/${encodeURIComponent(tripId)}/refresh-weather`, { method: "POST" }),
     rainProofDay: (plan, dayNumber) =>
-      request<TripPlan>("/api/trips/rain-proof", { method: "POST", body: JSON.stringify({ plan, dayNumber }) })
+      request<TripPlan>("/api/trips/rain-proof", { method: "POST", body: JSON.stringify({ plan, dayNumber }) }),
+
+    getNotifications: () => request<Notification[]>("/api/notifications"),
+    markNotificationsRead: (ids) =>
+      request<{ updated: number }>("/api/notifications/read", { method: "POST", body: JSON.stringify(ids ? { ids } : {}) })
   };
 };

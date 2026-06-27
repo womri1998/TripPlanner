@@ -279,8 +279,12 @@ phone. Built as runnable vertical slices so it can be verified on-device (Expo G
       **Refresh weather** (`refreshWeather` → re-fetch trip) and **Rain-proof this day** on rainy days
       (`rainProofDay` → `updateTrip`). Client gained `refreshWeather`/`rainProofDay` + WeatherRefreshResult.
       Tested.
-- [ ] **Maps** (`react-native-maps`), **photos** (camera + media-library ports), **notifications**.
-      *(Done: collaboration, gmail, calendar, social, events/busyness, weather.)*
+- [x] **Notifications:** `NotificationsScreen` (from a 🔔 entry on the Trips header with an unread
+      badge) lists in-app notifications, tap to open the related trip + mark read, "Mark all read".
+      Client gained `getNotifications`/`markNotificationsRead` + Notification type. Tested.
+- [ ] **Maps** (`react-native-maps`) + **photos** (camera + media-library ports) — the NATIVE
+      capability-port features (ADR-0004). All API-shaped features are now done.
+      *(Done: collaboration, gmail, calendar, social, events/busyness, weather, notifications.)*
 - [ ] **navigation library** (decide: keep the minimal stack vs adopt expo-router/React
       Navigation) once the screen count grows.
 - [ ] Promote `@tripplanner/core` API client coverage as each feature is ported (it currently

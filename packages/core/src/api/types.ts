@@ -298,6 +298,20 @@ export interface WeatherRefreshResult {
   newlyAtRiskDays: number[];
 }
 
+/** An in-app notification (`GET /api/notifications`). Unread when `readAt` is absent. */
+export interface Notification {
+  id: string;
+  userId: string;
+  tripId?: string;
+  type: string;
+  title: string;
+  body?: string;
+  url?: string;
+  actorId?: string;
+  createdAt: string;
+  readAt?: string;
+}
+
 /** A public trip with its full plan, for viewing/cloning (`GET /api/social/trips/{id}`). */
 export interface PublicTripResponse {
   trip: {
