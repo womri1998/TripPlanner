@@ -38,6 +38,9 @@ export const TripsScreen: React.FC = () => {
           {user ? <Text style={styles.subtitle}>{user.name}</Text> : null}
         </View>
         <View style={styles.headerActions}>
+          <TouchableOpacity onPress={() => navigate({ name: "feed" })}>
+            <Text style={styles.logout}>Feed</Text>
+          </TouchableOpacity>
           <TouchableOpacity onPress={() => navigate({ name: "profile" })}>
             <Text style={styles.logout}>Profile</Text>
           </TouchableOpacity>

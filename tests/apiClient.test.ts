@@ -212,6 +212,28 @@ describe("core API client", () => {
     expect(calls[4]).toMatchObject({ url: "http://x:3000/api/calendar/status", method: "DELETE" });
   });
 
+  it("hits the right social endpoints (feed, profile, public trip, follow/unfollow)", async () => {
+    const calls: { url: string; method: string; body?: string }[] = [];
+    const stub: Fetcher = async (url, init) => {
+      calls.push({ url, method: init?.method ?? "GET", body: init?.body });
+      return ok({});
+    };
+    const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });
+
+    await client.getFeed();
+    await client.getPublicProfile("u2");
+    await client.getPublicTrip("t9");
+    await client.followUser("u2");
+    await client.unfollowUser("u2");
+
+    expect(calls[0]).toMatchObject({ url: "http://x:3000/api/feed", method: "GET" });
+    expect(calls[1]).toMatchObject({ url: "http://x:3000/api/social/users/u2", method: "GET" });
+    expect(calls[2]).toMatchObject({ url: "http://x:3000/api/social/trips/t9", method: "GET" });
+    expect(calls[3]).toMatchObject({ url: "http://x:3000/api/social/follow", method: "POST" });
+    expect(JSON.parse(calls[3].body!)).toEqual({ userId: "u2" });
+    expect(calls[4]).toMatchObject({ url: "http://x:3000/api/social/follow", method: "DELETE" });
+  });
+
   it("raises ApiError carrying the server status and code on failure", async () => {
     const stub: Fetcher = async () => fail(401, { error: "Authentication required.", code: "UNAUTHENTICATED" });
     const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });

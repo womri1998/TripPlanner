@@ -15,7 +15,10 @@ export type Route =
   | { name: "versions"; tripId: string }
   | { name: "proposals"; tripId: string }
   | { name: "gmail"; tripId: string }
-  | { name: "calendar"; tripId: string };
+  | { name: "calendar"; tripId: string }
+  | { name: "feed" }
+  | { name: "publicTrip"; tripId: string }
+  | { name: "userProfile"; userId: string };
 
 interface AppState {
   /** undefined while restoring the session on launch; null when signed out. */

@@ -203,6 +203,68 @@ export type CalendarSyncResult =
   | { scope: "user"; summary: CalendarSyncSummary }
   | { scope: "trip"; results: Record<string, CalendarSyncSummary | { error: string }> };
 
+/** A traveler as shown in the feed/profiles (leaner than PublicUser — no email). */
+export interface SocialUser {
+  id: string;
+  name: string;
+  image?: string;
+  displayName: string;
+  homeCity?: string;
+  bio?: string;
+}
+
+export interface FollowStats {
+  followers: number;
+  following: number;
+  isFollowing: boolean;
+  isMe: boolean;
+}
+
+export type FeedReason = "followed" | "popular" | "mine";
+
+/** A public trip card in the feed/profile. */
+export interface FeedTrip {
+  id: string;
+  title: string;
+  destination: string;
+  visibility: "public" | "private";
+  updatedAt: string;
+  dayCount: number;
+  stopCount: number;
+  coverPhoto?: string;
+  author: SocialUser;
+  reason: FeedReason;
+}
+
+/** The social feed (`GET /api/feed`). */
+export interface FeedResponse {
+  authenticated: boolean;
+  following: FeedTrip[];
+  discover: FeedTrip[];
+}
+
+/** A public profile with its owner's public trips (`GET /api/social/users/{id}`). */
+export interface PublicProfile {
+  user: SocialUser;
+  stats: FollowStats;
+  trips: FeedTrip[];
+}
+
+/** A public trip with its full plan, for viewing/cloning (`GET /api/social/trips/{id}`). */
+export interface PublicTripResponse {
+  trip: {
+    id: string;
+    title: string;
+    destination: string;
+    visibility: "public" | "private";
+    plan: TripPlan;
+    updatedAt: string;
+    createdAt: string;
+  };
+  author: SocialUser | null;
+  stats: FollowStats;
+}
+
 export type PollKind = "place" | "date" | "budget" | "activity" | "custom";
 export interface PollOption {
   id: string;

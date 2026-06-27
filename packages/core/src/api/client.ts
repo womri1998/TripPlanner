@@ -6,6 +6,10 @@ import type {
   CalendarStatus,
   CalendarSyncResult,
   CreatePollInput,
+  FeedResponse,
+  FollowStats,
+  PublicProfile,
+  PublicTripResponse,
   CreateProposalInput,
   CreateTripInput,
   GmailScanResult,
@@ -127,6 +131,18 @@ export interface ApiClient {
    * syncs the signed-in user's calendar; `scope: "trip"` syncs every member who has connected.
    */
   syncCalendar(plan: TripPlan, scope?: "user" | "trip"): Promise<CalendarSyncResult>;
+
+  // --- Social (feed, follow, public profiles & trips) ---
+  /** The discovery feed: trips from people you follow, plus popular public trips. */
+  getFeed(): Promise<FeedResponse>;
+  /** A public profile and its owner's public trips. */
+  getPublicProfile(userId: string): Promise<PublicProfile>;
+  /** A public trip with its full plan (for viewing or cloning). */
+  getPublicTrip(tripId: string): Promise<PublicTripResponse>;
+  /** Follow a traveler; returns updated follow stats. */
+  followUser(userId: string): Promise<FollowStats>;
+  /** Unfollow a traveler; returns updated follow stats. */
+  unfollowUser(userId: string): Promise<FollowStats>;
 }
 
 export const createApiClient = (options: ApiClientOptions): ApiClient => {
@@ -210,6 +226,12 @@ export const createApiClient = (options: ApiClientOptions): ApiClient => {
     calendarAuthUrl: () => request<{ authorizationUrl: string }>("/api/calendar/google/start?mode=native"),
     calendarDisconnect: () => request<void>("/api/calendar/status", { method: "DELETE" }),
     syncCalendar: (plan, scope = "user") =>
-      request<CalendarSyncResult>("/api/calendar/sync", { method: "POST", body: JSON.stringify({ plan, scope }) })
+      request<CalendarSyncResult>("/api/calendar/sync", { method: "POST", body: JSON.stringify({ plan, scope }) }),
+
+    getFeed: () => request<FeedResponse>("/api/feed"),
+    getPublicProfile: (userId) => request<PublicProfile>(`/api/social/users/${encodeURIComponent(userId)}`),
+    getPublicTrip: (tripId) => request<PublicTripResponse>(`/api/social/trips/${encodeURIComponent(tripId)}`),
+    followUser: (userId) => request<FollowStats>("/api/social/follow", { method: "POST", body: JSON.stringify({ userId }) }),
+    unfollowUser: (userId) => request<FollowStats>("/api/social/follow", { method: "DELETE", body: JSON.stringify({ userId }) })
   };
 };

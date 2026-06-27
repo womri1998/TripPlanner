@@ -264,9 +264,14 @@ phone. Built as runnable vertical slices so it can be verified on-device (Expo G
       (`POST /api/calendar/sync` with `scope` user|trip; idempotent). Client gained `calendarStatus`/
       `calendarAuthUrl`/`calendarDisconnect`/`syncCalendar` + types. Tested. *(Connect OAuth needs the
       user's Google Calendar credentials + on-device verification.)*
+- [x] **Social feed/follow** (`FeedScreen` from Trips "Feed"): discovery feed (following + popular),
+      `PublicTripScreen` (view a public trip read-only, follow the author, **clone** into my trips via
+      `createTrip`), `UserProfileScreen` (bio/follow stats + their public trips). Client gained
+      `getFeed`/`getPublicProfile`/`getPublicTrip`/`followUser`/`unfollowUser` + Feed/Social types.
+      No backend changes — the social routes were already bearer-callable. Tested.
 - [ ] **Maps** (`react-native-maps`), **photos** (camera + media-library ports),
-      **social feed/follow**, **weather** chips, **events/busyness**, **notifications**.
-      *(Done: collaboration, gmail auto-fill, calendar sync.)*
+      **weather** chips, **events/busyness**, **notifications**.
+      *(Done: collaboration, gmail auto-fill, calendar sync, social.)*
 - [ ] **navigation library** (decide: keep the minimal stack vs adopt expo-router/React
       Navigation) once the screen count grows.
 - [ ] Promote `@tripplanner/core` API client coverage as each feature is ported (it currently
