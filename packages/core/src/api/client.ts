@@ -12,6 +12,7 @@ import type {
   FollowStats,
   PublicProfile,
   PublicTripResponse,
+  WeatherRefreshResult,
   CreateProposalInput,
   CreateTripInput,
   GmailScanResult,
@@ -148,6 +149,12 @@ export interface ApiClient {
 
   /** Events (Ticketmaster + holidays) near a place, ranked by popularity × your interests. */
   getEvents(query?: EventsQuery): Promise<EventsResponse>;
+
+  // --- Weather ---
+  /** Re-fetch forecasts for days now in the forecast window; persists the re-evaluated plan. */
+  refreshWeather(tripId: string): Promise<WeatherRefreshResult>;
+  /** Swap a rainy day's outdoor activities for weather-resilient ones; returns the new plan. */
+  rainProofDay(plan: TripPlan, dayNumber: number): Promise<TripPlan>;
 }
 
 export const createApiClient = (options: ApiClientOptions): ApiClient => {
@@ -247,6 +254,11 @@ export const createApiClient = (options: ApiClientOptions): ApiClient => {
       if (query.categories?.length) parts.push(`categories=${encodeURIComponent(query.categories.join(","))}`);
       if (query.limit) parts.push(`limit=${query.limit}`);
       return request<EventsResponse>(`/api/events${parts.length ? `?${parts.join("&")}` : ""}`);
-    }
+    },
+
+    refreshWeather: (tripId) =>
+      request<WeatherRefreshResult>(`/api/trips/${encodeURIComponent(tripId)}/refresh-weather`, { method: "POST" }),
+    rainProofDay: (plan, dayNumber) =>
+      request<TripPlan>("/api/trips/rain-proof", { method: "POST", body: JSON.stringify({ plan, dayNumber }) })
   };
 };

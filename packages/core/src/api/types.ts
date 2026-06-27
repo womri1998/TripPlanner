@@ -291,6 +291,13 @@ export interface EventsQuery {
   limit?: number;
 }
 
+/** Outcome of re-fetching a trip's weather (`POST /api/trips/{id}/refresh-weather`). */
+export interface WeatherRefreshResult {
+  changed: boolean;
+  changedDays: number[];
+  newlyAtRiskDays: number[];
+}
+
 /** A public trip with its full plan, for viewing/cloning (`GET /api/social/trips/{id}`). */
 export interface PublicTripResponse {
   trip: {

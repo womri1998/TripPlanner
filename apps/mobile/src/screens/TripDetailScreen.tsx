@@ -12,7 +12,7 @@ import {
   View
 } from "react-native";
 import { ApiError, type TripDetail } from "@tripplanner/core/api";
-import { type ItineraryDay, type Stop, tripRequestSchema } from "@tripplanner/core/schemas";
+import { type DayWeather, type ItineraryDay, type Stop, type WeatherSuitability, tripRequestSchema } from "@tripplanner/core/schemas";
 import { typicalBusyness, type BusynessLevel } from "@tripplanner/core/busyness";
 import { inferActivityType } from "@tripplanner/core/activityTypes";
 import { api } from "../api";
@@ -23,7 +23,15 @@ const timeLabel = (stop: Stop): string => (stop.startTime ? stop.startTime + (st
 
 const BUSY_COLOR: Record<BusynessLevel, string> = { quiet: "#5bd6a0", steady: theme.muted, busy: "#ffb454", packed: theme.danger };
 
-const StopRow: React.FC<{ stop: Stop; index: number }> = ({ stop, index }) => {
+const CONDITION_EMOJI: Record<DayWeather["condition"], string> = {
+  clear: "☀️", clouds: "☁️", rain: "🌧️", snow: "🌨️", storm: "⛈️", extreme_heat: "🥵", extreme_cold: "🥶"
+};
+const dayWeatherLine = (w: DayWeather): string =>
+  `${CONDITION_EMOJI[w.condition]} ${Math.round(w.highC)}°/${Math.round(w.lowC)}°C · ${Math.round(w.precipProbability * 100)}% rain${w.source === "climate_normal" ? " · typical" : ""}`;
+const suitabilityColor = (score: number): string => (score >= 0.7 ? "#5bd6a0" : score >= 0.4 ? "#ffb454" : theme.danger);
+const isRainy = (w?: DayWeather): boolean => !!w && (w.precipProbability >= 0.4 || w.condition === "rain" || w.condition === "storm" || w.condition === "snow");
+
+const StopRow: React.FC<{ stop: Stop; index: number; suitability?: WeatherSuitability }> = ({ stop, index, suitability }) => {
   // Typical-busyness is a pure core model (no Google live data) — computed on-device.
   const busy = typicalBusyness(stop.activityType ?? inferActivityType(stop.category, stop.name), stop.startTime);
   return (
@@ -39,24 +47,37 @@ const StopRow: React.FC<{ stop: Stop; index: number }> = ({ stop, index }) => {
           {timeLabel(stop) ? <Text style={styles.stopTime}>{timeLabel(stop)}</Text> : null}
           {typeof stop.rating === "number" ? <Text style={styles.stopRating}>★ {stop.rating.toFixed(1)}</Text> : null}
           {busy ? <Text style={[styles.busy, { color: BUSY_COLOR[busy.level] }]}>{busy.label}</Text> : null}
+          {suitability ? (
+            <Text style={[styles.busy, { color: suitabilityColor(suitability.score) }]}>🌦 {Math.round(suitability.score * 100)}%</Text>
+          ) : null}
         </View>
+        {suitability && suitability.score < 0.4 ? <Text style={styles.weatherWarn}>{suitability.message}</Text> : null}
       </View>
     </View>
   );
 };
 
-const DayCard: React.FC<{ day: ItineraryDay }> = ({ day }) => (
-  <View style={styles.dayCard}>
-    <Text style={styles.dayTitle}>
-      Day {day.dayNumber}
-      {day.title ? ` · ${day.title}` : ""}
-    </Text>
-    {day.summary ? <Text style={styles.daySummary}>{day.summary}</Text> : null}
-    {day.stops.map((stop, index) => (
-      <StopRow key={stop.id} stop={stop} index={index} />
-    ))}
-  </View>
-);
+const DayCard: React.FC<{ day: ItineraryDay; onRainProof?: () => void; rainProofing?: boolean }> = ({ day, onRainProof, rainProofing }) => {
+  const suitabilityByStop = new Map((day.weatherSuitability ?? []).map((entry) => [entry.stopId, entry]));
+  return (
+    <View style={styles.dayCard}>
+      <Text style={styles.dayTitle}>
+        Day {day.dayNumber}
+        {day.title ? ` · ${day.title}` : ""}
+      </Text>
+      {day.weather ? <Text style={styles.weatherLine}>{dayWeatherLine(day.weather)}</Text> : null}
+      {day.summary ? <Text style={styles.daySummary}>{day.summary}</Text> : null}
+      {day.stops.map((stop, index) => (
+        <StopRow key={stop.id} stop={stop} index={index} suitability={suitabilityByStop.get(stop.id)} />
+      ))}
+      {isRainy(day.weather) && onRainProof ? (
+        <TouchableOpacity style={styles.rainProof} onPress={onRainProof} disabled={rainProofing}>
+          {rainProofing ? <ActivityIndicator color={theme.accent} /> : <Text style={styles.rainProofText}>🌂 Rain-proof this day</Text>}
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+};
 
 export const TripDetailScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
   const { back, navigate } = useApp();
@@ -68,6 +89,9 @@ export const TripDetailScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
   const [refineNote, setRefineNote] = useState<string | null>(null);
   const [refineError, setRefineError] = useState<string | null>(null);
   const [regenerating, setRegenerating] = useState(false);
+  const [weatherBusy, setWeatherBusy] = useState(false);
+  const [weatherNote, setWeatherNote] = useState<string | null>(null);
+  const [rainProofingDay, setRainProofingDay] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -134,6 +158,42 @@ export const TripDetailScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
     );
   };
 
+  const refreshWeather = async () => {
+    if (!trip?.plan || weatherBusy) return;
+    setWeatherBusy(true);
+    setRefineError(null);
+    setWeatherNote(null);
+    try {
+      const result = await api.refreshWeather(tripId);
+      if (result.changed) {
+        // refreshWeather persists server-side and returns a summary; re-fetch to get the new plan.
+        setTrip(await api.getTrip(tripId));
+        setWeatherNote(`Weather updated for day${result.changedDays.length > 1 ? "s" : ""} ${result.changedDays.join(", ")}.`);
+      } else {
+        setWeatherNote("Weather is already current.");
+      }
+    } catch (err) {
+      setRefineError(err instanceof ApiError ? err.message : "Couldn't refresh the weather.");
+    } finally {
+      setWeatherBusy(false);
+    }
+  };
+
+  const rainProof = async (dayNumber: number) => {
+    if (!trip?.plan || rainProofingDay !== null) return;
+    setRainProofingDay(dayNumber);
+    setRefineError(null);
+    try {
+      const newPlan = await api.rainProofDay(trip.plan, dayNumber);
+      const updated = await api.updateTrip(tripId, { plan: newPlan });
+      setTrip(updated);
+    } catch (err) {
+      setRefineError(err instanceof ApiError ? err.message : "Couldn't rain-proof that day.");
+    } finally {
+      setRainProofingDay(null);
+    }
+  };
+
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View style={styles.header}>
@@ -183,7 +243,21 @@ export const TripDetailScreen: React.FC<{ tripId: string }> = ({ tripId }) => {
             ) : null}
 
             {trip.plan ? (
-              trip.plan.days.map((day) => <DayCard key={day.dayNumber} day={day} />)
+              <TouchableOpacity style={styles.gmailButton} onPress={refreshWeather} disabled={weatherBusy}>
+                {weatherBusy ? <ActivityIndicator color={theme.accent} /> : <Text style={styles.gmailButtonText}>☁️ Refresh weather</Text>}
+              </TouchableOpacity>
+            ) : null}
+            {weatherNote ? <Text style={styles.weatherNote}>{weatherNote}</Text> : null}
+
+            {trip.plan ? (
+              trip.plan.days.map((day) => (
+                <DayCard
+                  key={day.dayNumber}
+                  day={day}
+                  onRainProof={() => rainProof(day.dayNumber)}
+                  rainProofing={rainProofingDay === day.dayNumber}
+                />
+              ))
             ) : (
               <Text style={styles.empty}>This trip is still a draft — no itinerary generated yet.</Text>
             )}
@@ -248,6 +322,11 @@ const styles = StyleSheet.create({
   dayCard: { backgroundColor: theme.card, borderColor: theme.border, borderWidth: 1, borderRadius: theme.radius, padding: 16, marginTop: 16 },
   dayTitle: { color: theme.text, fontSize: 17, fontWeight: "700" },
   daySummary: { color: theme.muted, fontSize: 13, marginTop: 4, marginBottom: 6, lineHeight: 18 },
+  weatherLine: { color: theme.text, fontSize: 13, marginTop: 5, marginBottom: 2 },
+  weatherWarn: { color: theme.danger, fontSize: 12, marginTop: 4, lineHeight: 16 },
+  weatherNote: { color: theme.muted, fontSize: 12, marginTop: 6 },
+  rainProof: { borderColor: theme.accent, borderWidth: 1, borderRadius: 10, paddingVertical: 9, alignItems: "center", marginTop: 12 },
+  rainProofText: { color: theme.accent, fontSize: 13, fontWeight: "600" },
   stop: { flexDirection: "row", gap: 12, paddingVertical: 10, borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
   stopIndex: { width: 26, height: 26, borderRadius: 13, backgroundColor: "#1d2742", alignItems: "center", justifyContent: "center", marginTop: 2 },
   stopIndexText: { color: theme.accent, fontWeight: "700", fontSize: 13 },

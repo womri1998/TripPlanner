@@ -274,9 +274,13 @@ phone. Built as runnable vertical slices so it can be verified on-device (Expo G
       route). **Busyness** chips on trip-detail stops, computed on-device from the pure core
       `typicalBusyness` + `inferActivityType` (no backend) — a clean demo of using core domain (not
       just the API) on mobile. Client gained `getEvents` + Event types. Tested.
-- [ ] **Maps** (`react-native-maps`), **photos** (camera + media-library ports),
-      **weather** chips, **notifications**.
-      *(Done: collaboration, gmail auto-fill, calendar sync, social, events/busyness.)*
+- [x] **Weather:** day-weather line (condition/temps/precip) + per-stop suitability chips on
+      trip-detail (rendered from `day.weather`/`day.weatherSuitability` on the plan), plus actions:
+      **Refresh weather** (`refreshWeather` → re-fetch trip) and **Rain-proof this day** on rainy days
+      (`rainProofDay` → `updateTrip`). Client gained `refreshWeather`/`rainProofDay` + WeatherRefreshResult.
+      Tested.
+- [ ] **Maps** (`react-native-maps`), **photos** (camera + media-library ports), **notifications**.
+      *(Done: collaboration, gmail, calendar, social, events/busyness, weather.)*
 - [ ] **navigation library** (decide: keep the minimal stack vs adopt expo-router/React
       Navigation) once the screen count grows.
 - [ ] Promote `@tripplanner/core` API client coverage as each feature is ported (it currently

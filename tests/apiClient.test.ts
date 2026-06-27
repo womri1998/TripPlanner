@@ -246,6 +246,22 @@ describe("core API client", () => {
     expect(url).toBe("http://x:3000/api/events");
   });
 
+  it("hits the right weather endpoints (refresh, rain-proof)", async () => {
+    const calls: { url: string; method: string; body?: string }[] = [];
+    const stub: Fetcher = async (url, init) => {
+      calls.push({ url, method: init?.method ?? "GET", body: init?.body });
+      return ok({ changed: false, changedDays: [], newlyAtRiskDays: [] });
+    };
+    const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });
+
+    await client.refreshWeather("t1");
+    await client.rainProofDay({ id: "p1", days: [] } as never, 2);
+
+    expect(calls[0]).toMatchObject({ url: "http://x:3000/api/trips/t1/refresh-weather", method: "POST" });
+    expect(calls[1]).toMatchObject({ url: "http://x:3000/api/trips/rain-proof", method: "POST" });
+    expect(JSON.parse(calls[1].body!).dayNumber).toBe(2);
+  });
+
   it("raises ApiError carrying the server status and code on failure", async () => {
     const stub: Fetcher = async () => fail(401, { error: "Authentication required.", code: "UNAUTHENTICATED" });
     const client = createApiClient({ baseUrl: "http://x:3000", fetch: stub });
