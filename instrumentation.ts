@@ -1,9 +1,11 @@
 /**
  * Next.js instrumentation hook. `onRequestError` is a global safety net that
- * captures server-side errors which bubble all the way up (e.g. an uncaught
+ * reports server-side errors which bubble all the way up (e.g. an uncaught
  * throw in a route that doesn't use the standard error handler, or a rendering
  * error). Routes that catch and return via `apiErrorResponse` are already logged
- * there; this only fills the gaps.
+ * to telemetry; this hook stays console-only because Next also compiles
+ * instrumentation for non-node runtimes, where the telemetry recorder's
+ * `node:crypto` import breaks static asset compilation.
  */
 
 export function register(): void {
@@ -21,16 +23,12 @@ export async function onRequestError(
   request: { path?: string; method?: string },
   context: RequestErrorContext
 ): Promise<void> {
-  try {
-    const { logError } = await import("./src/telemetry/recorders");
-    logError({
-      error,
-      level: "error",
-      route: request?.path,
-      method: request?.method,
-      context: { source: "onRequestError", ...context }
-    });
-  } catch {
-    // Never let telemetry failures mask the original error.
-  }
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+
+  console.error("[instrumentation] uncaught request error", {
+    error,
+    route: request?.path,
+    method: request?.method,
+    context
+  });
 }

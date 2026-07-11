@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AppNav } from "@/src/components/AppNav";
 import { MetricBars } from "@/src/components/charts/MetricBars";
 import { Sparkline } from "@/src/components/charts/Sparkline";
 import type { MetricsSummary } from "@/src/telemetry/aggregate";
@@ -85,7 +84,6 @@ export default function AdminPage(): React.ReactElement {
 
   return (
     <div className="app-shell">
-      <AppNav />
       <div className="admin-page">
         <header className="admin-header">
           <div>

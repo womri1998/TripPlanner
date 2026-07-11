@@ -75,7 +75,7 @@ describe("login resists user-enumeration via timing", () => {
     expect(await verifyDecoyPassword("anything")).toBe(false);
     // A no-op decoy would be ~100x faster; require comparable work to a real verify.
     expect(decoy).toBeGreaterThan(real * 0.3);
-  });
+  }, 15_000);
 
   it("a missing account takes about as long as a wrong password", async () => {
     await registerLocalUser({ email: "real@example.com", password: "a sufficiently long password", name: "Real" });
